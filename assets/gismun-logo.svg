@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none">
+  <defs>
+    <linearGradient id="crest" x1="88" y1="100" x2="552" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f34a9c"/>
+      <stop offset=".48" stop-color="#b35cda"/>
+      <stop offset="1" stop-color="#39d4e4"/>
+    </linearGradient>
+    <linearGradient id="land" x1="252" y1="250" x2="390" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#64e3d2"/>
+      <stop offset="1" stop-color="#3bbbdc"/>
+    </linearGradient>
+    <clipPath id="globe">
+      <circle cx="320" cy="316" r="130"/>
+    </clipPath>
+  </defs>
+  <text x="320" y="91" fill="#c6a1e2" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" letter-spacing="12" text-anchor="middle">GISMUN</text>
+  <g stroke="url(#crest)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M205 443C134 400 103 330 111 252c7-70 42-119 104-156M435 443c71-43 102-113 94-191-7-70-42-119-104-156" stroke-width="8"/>
+    <path d="M119 338c23-1 41 13 47 37-24-1-41-13-47-37Zm-5-54c24-3 43 9 51 31-25 2-43-9-51-31Zm7-53c24 1 41 16 45 39-25-3-41-16-45-39Zm19-51c24 5 39 22 39 46-24-7-39-22-39-46Zm34-46c23 9 34 29 29 53-22-12-34-29-29-53Zm347 204c-23-1-41 13-47 37 24-1 41-13 47-37Zm5-54c-24-3-43 9-51 31 25 2 43-9 51-31Zm-7-53c-24 1-41 16-45 39 25-3 41-16 45-39Zm-19-51c-24 5-39 22-39 46 24-7 39-22 39-46Zm-34-46c-23 9-34 29-29 53 22-12 34-29 29-53Z" fill="url(#crest)" stroke-width="3"/>
+    <path d="M203 236v-48h35v48m11 0v-76h43v76m16 0v-55h39v55m13 0v-35h35v35" stroke-width="7"/>
+    <path d="M204 237h194" stroke-width="7"/>
+    <circle cx="320" cy="316" r="134" stroke-width="8"/>
+  </g>
+  <g clip-path="url(#globe)" stroke="url(#crest)" stroke-width="3" opacity=".84">
+    <path d="M190 316h260M196 276c75 35 173 35 248 0M196 356c75-35 173-35 248 0M320 182c-60 61-60 207 0 268m0-268c60 61 60 207 0 268"/>
+    <path d="M205 239c70 40 160 40 230 0M205 393c70-40 160-40 230 0"/>
+  </g>
+  <path d="M271 244c14-8 25-5 31 3l-5 14 12 9-8 15-16-4-10 11-12-6 2-14-12-9 5-14 13-5Zm84 4 17 4 10 15-7 11 13 11-5 17-17 1-9 14-13-8 3-19-13-11 7-15 17-3 3-16Zm-50 67 18 3 8 15-7 13 12 12-9 14-15-3-8 11-13-9 4-16-13-9 6-16 14-4 3-11Z" fill="url(#land)" opacity=".92"/>
+</svg>

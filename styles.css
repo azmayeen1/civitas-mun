@@ -1809,7 +1809,7 @@ h2 em {
 }
 
 .brand-footer .brand-symbol {
-  filter: brightness(0) invert(1);
+  filter: none;
 }
 
 .button,
@@ -2246,9 +2246,9 @@ h2 em {
 
   .hero-art {
     top: auto;
-    right: -7%;
-    bottom: 6%;
-    width: min(78vw, 330px);
+    right: -6%;
+    bottom: 4%;
+    width: min(62vw, 240px);
     opacity: 0.72;
     transform: none;
     animation: none;
