@@ -1,45 +1,53 @@
-// Editable GISMUN content: replace bracketed placeholders with confirmed details.
+// Editable GISMUN content. Committee mandate and draft-agenda summaries must
+// be transcribed from the official mandates PDF before publication.
 const GISMUN_CONFIG = {
   event: {
-    date: "[DATES]",
-    dateTime: "",
-    venue: "[VENUE]",
-    delegateFee: "[FEE]",
-    applicationDeadline: "[DEADLINE]",
-    dressCode: "[DRESS CODE]",
+    date: "10, 11 and 12 December 2026",
+    dateTime: "2026-12-10T00:00:00",
+    venue: "Glenrich International School",
+    delegateFee: "[PLACEHOLDER: delegate fee]",
+    applicationDeadline: "[PLACEHOLDER: application deadline]",
+    dressCode: "[PLACEHOLDER: dress code]",
   },
   committees: [
-    { name: "[COMMITTEE NAME]", topic: "[TOPIC]" },
-    { name: "[COMMITTEE NAME]", topic: "[TOPIC]" },
-    { name: "[COMMITTEE NAME]", topic: "[TOPIC]" },
+    { name: "DISEC", group: "General Assembly and UN bodies", type: "standard", topic: "Small arms trafficking", featured: true, mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["Small arms trafficking", "The arms race in outer space"] },
+    { name: "SOCHUM", group: "General Assembly and UN bodies", type: "standard", topic: "Indigenous and rural women's rights", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["Indigenous and rural women's rights", "Segregation of people with disabilities"] },
+    { name: "ICJ", group: "General Assembly and UN bodies", type: "standard", topic: "The Corfu Channel Case", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["The Corfu Channel Case", "Nicaragua v. United States"] },
+    { name: "IPC", group: "General Assembly and UN bodies", type: "standard", topic: "Media Bias, AI Propaganda, and the Rules of Conflict Reporting", theme: "Media Bias, AI Propaganda, and the Rules of Conflict Reporting", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: [] },
+    { name: "UNHRC", group: "General Assembly and UN bodies", type: "standard", topic: "Safe drinking water and sanitation", featured: true, mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["Safe drinking water and sanitation", "Denial of humanitarian aid in conflict zones"] },
+    { name: "ECOFIN", group: "General Assembly and UN bodies", type: "standard", topic: "The new global currency order", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["The new global currency order", "Sovereign wealth funds and FDI in critical infrastructure"] },
+    { name: "UNSC", group: "General Assembly and UN bodies", type: "standard", topic: "Red Sea and Bab-el-Mandeb maritime threats", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["Red Sea and Bab-el-Mandeb maritime threats", "The Programme of Work for October 1973"] },
+    { name: "NATO", group: "Regional alliance", type: "standard", topic: "Defence against Russian cyber and hybrid threats", mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["Defence against Russian cyber and hybrid threats", "Criteria for Ukraine's full membership"] },
+    { name: "The Last Winter of the Romanovs (1916–17)", group: "Crisis committees", type: "crisis", topic: "[PLACEHOLDER: draft agenda]", featured: true, mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["[PLACEHOLDER: draft agendas]"] },
+    { name: "Apollo 13 Mission (1970)", group: "Crisis committees", type: "crisis", topic: "[PLACEHOLDER: draft agenda]", featured: true, mandate: "[PLACEHOLDER: 2–3 sentence mandate summary]", agendas: ["[PLACEHOLDER: draft agendas]"] },
   ],
   secretariat: [
-    { name: "[NAME]", initials: "?", role: "[ROLE]", bio: "[ONE-LINE BIO]", photo: "" },
-    { name: "[NAME]", initials: "?", role: "[ROLE]", bio: "[ONE-LINE BIO]", photo: "" },
-    { name: "[NAME]", initials: "?", role: "[ROLE]", bio: "[ONE-LINE BIO]", photo: "" },
+    { name: "[PLACEHOLDER: name]", initials: "?", role: "[PLACEHOLDER: role]", bio: "[PLACEHOLDER: bio]", photo: "" },
+    { name: "[PLACEHOLDER: name]", initials: "?", role: "[PLACEHOLDER: role]", bio: "[PLACEHOLDER: bio]", photo: "" },
+    { name: "[PLACEHOLDER: name]", initials: "?", role: "[PLACEHOLDER: role]", bio: "[PLACEHOLDER: bio]", photo: "" },
   ],
   previousConference: {
     stats: [
-      { label: "DELEGATES", value: "[NUMBER]" },
-      { label: "SCHOOLS", value: "[NUMBER]" },
-      { label: "COMMITTEES", value: "[NUMBER]" },
-      { label: "RESOLUTIONS PASSED", value: "[NUMBER]" },
+      { label: "DELEGATES", value: "[PLACEHOLDER]" },
+      { label: "SCHOOLS", value: "[PLACEHOLDER]" },
+      { label: "COMMITTEES", value: "[PLACEHOLDER]" },
+      { label: "RESOLUTIONS PASSED", value: "[PLACEHOLDER]" },
     ],
     gallery: [
-      { image: "", alt: "[PHOTO DESCRIPTION]", caption: "[PHOTO CAPTION]" },
-      { image: "", alt: "[PHOTO DESCRIPTION]", caption: "[PHOTO CAPTION]" },
-      { image: "", alt: "[PHOTO DESCRIPTION]", caption: "[PHOTO CAPTION]" },
+      { image: "", alt: "[PLACEHOLDER: photo description]", caption: "[PLACEHOLDER: photo caption]" },
+      { image: "", alt: "[PLACEHOLDER: photo description]", caption: "[PLACEHOLDER: photo caption]" },
+      { image: "", alt: "[PLACEHOLDER: photo description]", caption: "[PLACEHOLDER: photo caption]" },
     ],
     testimonials: [
-      { quote: "[DELEGATE TESTIMONIAL]", name: "[DELEGATE NAME]", school: "[SCHOOL]" },
-      { quote: "[DELEGATE TESTIMONIAL]", name: "[DELEGATE NAME]", school: "[SCHOOL]" },
+      { quote: "[PLACEHOLDER: delegate testimonial]", name: "[PLACEHOLDER: delegate name]", school: "[PLACEHOLDER: school]" },
+      { quote: "[PLACEHOLDER: delegate testimonial]", name: "[PLACEHOLDER: delegate name]", school: "[PLACEHOLDER: school]" },
     ],
   },
   sponsors: [
-    { name: "[PARTNER NAME]", logo: "" },
-    { name: "[PARTNER NAME]", logo: "" },
-    { name: "[PARTNER NAME]", logo: "" },
-    { name: "[PARTNER NAME]", logo: "" },
+    { name: "[PLACEHOLDER: partner name]", logo: "" },
+    { name: "[PLACEHOLDER: partner name]", logo: "" },
+    { name: "[PLACEHOLDER: partner name]", logo: "" },
+    { name: "[PLACEHOLDER: partner name]", logo: "" },
   ],
   resources: [
     { title: "Background Guides", description: "Research your committee and agenda.", file: "assets/resources/background-guides.pdf" },
@@ -47,7 +55,7 @@ const GISMUN_CONFIG = {
     { title: "Delegate Prep Checklist", description: "Keep your preparation on track.", file: "assets/resources/delegate-prep-checklist.pdf" },
   ],
   contact: {
-    email: "officialgismun@gmail.com",
+    email: "gismunofficial26@gmail.com",
     instagramHandle: "[HANDLE]",
     whatsappUrl: "[LINK]",
   },
@@ -77,11 +85,11 @@ function renderCommitteePreview() {
   if (!container) return;
   container.replaceChildren();
 
-  GISMUN_CONFIG.committees.forEach((committee, index) => {
-    const card = createElement("a", "committee-preview-card", "");
+  const featured = GISMUN_CONFIG.committees.filter((committee) => committee.featured);
+  featured.forEach((committee, index) => {
+    const card = createElement("a", `committee-preview-card${committee.type === "crisis" ? " committee-preview-crisis" : ""}`, "");
     card.href = "committees.html";
-    card.setAttribute("data-reveal", "");
-    const number = createElement("span", "committee-preview-number", String(index + 1).padStart(2, "0"));
+    const number = createElement("span", "committee-preview-number", `PASSPORT ENTRY 0${index + 1}`);
     const heading = createElement("h3", "", committee.name);
     const topic = createElement("p", "", committee.topic);
     const linkText = createElement("span", "committee-preview-link", "Learn more");
@@ -97,6 +105,58 @@ function renderCommitteePreview() {
   });
 }
 
+function renderCommitteeDirectory() {
+  const groups = document.querySelector("[data-committee-groups]");
+  if (!groups) return;
+  const labels = ["General Assembly and UN bodies", "Regional alliance", "Crisis committees"];
+  groups.replaceChildren();
+
+  labels.forEach((label) => {
+    const committees = GISMUN_CONFIG.committees.filter((committee) => committee.group === label);
+    if (!committees.length) return;
+    const section = createElement("section", `committee-group${label === "Crisis committees" ? " committee-group-crisis" : ""}`, "");
+    const heading = createElement("div", "committee-group-heading", "");
+    heading.append(
+      createElement("span", "passport-stamp", label === "Crisis committees" ? "CRISIS FILE" : "PASSPORT SECTION"),
+      createElement("h2", "", label),
+      createElement("p", "", label === "Crisis committees"
+        ? "Fast decisions, changing information and a room that keeps moving."
+        : "Committees with distinct mandates, each built around its own brief."),
+    );
+    const list = createElement("div", "committee-detail-list", "");
+    committees.forEach((committee, index) => {
+      const details = document.createElement("details");
+      details.className = `committee-detail${committee.type === "crisis" ? " committee-detail-crisis" : ""}`;
+      const summary = document.createElement("summary");
+      summary.append(
+        createElement("span", "committee-entry-number", String(index + 1).padStart(2, "0")),
+        createElement("span", "committee-entry-name", committee.name),
+        createElement("span", "committee-entry-type", committee.type === "crisis" ? "CRISIS" : label.toUpperCase()),
+      );
+      const content = createElement("div", "committee-detail-content", "");
+      if (committee.theme) {
+        content.append(createElement("p", "committee-theme", `Theme: ${committee.theme}`));
+      }
+      content.append(
+        createElement("h3", "", "Mandate"),
+        createElement("p", "", committee.mandate),
+        createElement("h3", "", "Draft agendas"),
+      );
+      const agendas = createElement("ul", "committee-agendas", "");
+      if (committee.agendas.length) {
+        committee.agendas.forEach((agenda) => agendas.append(createElement("li", "", agenda)));
+      } else {
+        agendas.append(createElement("li", "", "To be announced."));
+      }
+      content.append(agendas);
+      details.append(summary, content);
+      list.append(details);
+    });
+    section.append(heading, list);
+    groups.append(section);
+  });
+}
+
 function initialsFor(member) {
   const name = member.name.replace(/\[[^\]]+\]/g, "").trim();
   if (!name) return member.initials || "?";
@@ -109,7 +169,6 @@ function initialsFor(member) {
 
 function createSecretariatCard(member, teaser = false) {
   const card = createElement("article", teaser ? "team-teaser-card" : "secretariat-card", "");
-  card.setAttribute("data-reveal", "");
   const portrait = createElement("div", teaser ? "team-teaser-portrait" : "secretariat-portrait", "");
   const fallback = createElement("span", "initials-fallback", initialsFor(member));
   fallback.setAttribute("aria-hidden", "true");
@@ -152,7 +211,6 @@ function renderPreviousConference() {
   if (stats) {
     GISMUN_CONFIG.previousConference.stats.forEach((stat) => {
       const card = createElement("article", "highlight-stat", "");
-      card.setAttribute("data-reveal", "");
       card.append(createElement("strong", "", stat.value), createElement("span", "", stat.label));
       stats.append(card);
     });
@@ -162,7 +220,6 @@ function renderPreviousConference() {
   if (gallery) {
     GISMUN_CONFIG.previousConference.gallery.forEach((item, index) => {
       const figure = createElement("figure", "highlight-photo", "");
-      figure.setAttribute("data-reveal", "");
       const frame = createElement("div", "highlight-photo-frame", `PHOTO 0${index + 1} · TO BE ADDED`);
       if (item.image) {
         const image = createElement("img", "", "");
@@ -184,7 +241,6 @@ function renderPreviousConference() {
   if (testimonials) {
     GISMUN_CONFIG.previousConference.testimonials.forEach((testimonial) => {
       const quote = createElement("blockquote", "delegate-testimonial", "");
-      quote.setAttribute("data-reveal", "");
       quote.append(
         createElement("p", "", `“${testimonial.quote}”`),
         createElement("footer", "", `${testimonial.name} · ${testimonial.school}`),
@@ -201,7 +257,6 @@ function renderSponsors() {
   GISMUN_CONFIG.sponsors.forEach((sponsor) => {
     const item = createElement("div", "sponsor-placeholder", "");
     item.setAttribute("role", "listitem");
-    item.setAttribute("data-reveal", "");
     if (sponsor.logo) {
       const image = createElement("img", "", "");
       image.src = sponsor.logo;
@@ -223,12 +278,11 @@ function renderResources() {
   const container = document.querySelector("[data-resources]");
   if (!container) return;
 
-  GISMUN_CONFIG.resources.forEach((resource, index) => {
+  GISMUN_CONFIG.resources.forEach((resource) => {
     const card = createElement("article", "resource-card", "");
-    card.setAttribute("data-reveal", "");
     card.dataset.resourceFile = resource.file;
     card.append(
-      createElement("span", "resource-number", `0${index + 1} / RESOURCE`),
+      createElement("span", "resource-number", "DELEGATE FILE"),
       createElement("h3", "", resource.title),
       createElement("p", "", resource.description),
       createElement("span", "resource-status", "Coming soon"),
@@ -327,6 +381,7 @@ function startCountdown() {
 }
 
 renderCommitteePreview();
+renderCommitteeDirectory();
 renderSecretariat();
 renderPreviousConference();
 renderSponsors();
@@ -334,6 +389,15 @@ renderResources();
 renderContactLinks();
 startCountdown();
 activateAvailableResources();
+
+document.querySelectorAll("[data-faq-question]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const isExpanded = button.getAttribute("aria-expanded") === "true";
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    button.setAttribute("aria-expanded", String(!isExpanded));
+    if (panel) panel.hidden = isExpanded;
+  });
+});
 
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNav = document.querySelector(".primary-nav");
@@ -367,30 +431,10 @@ if (menuToggle && primaryNav) {
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
 
-const revealElements = document.querySelectorAll(
-  "[data-reveal], .portal-card, .detail-card, .process-list article, .timeline-item, .faq-list details, .registration-inner, .apply-panel",
-);
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-if (revealElements.length && !prefersReducedMotion && "IntersectionObserver" in window) {
-  document.documentElement.classList.add("has-motion");
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
-  );
-
-  revealElements.forEach((element, index) => {
-    element.classList.add("reveal");
-    element.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 70}ms`);
-    revealObserver.observe(element);
+document.querySelectorAll(".apply-button").forEach((button) => {
+  button.addEventListener("pointerdown", () => {
+    button.classList.remove("is-stamped");
+    window.requestAnimationFrame(() => button.classList.add("is-stamped"));
+    window.setTimeout(() => button.classList.remove("is-stamped"), 420);
   });
-} else {
-  revealElements.forEach((element) => element.classList.add("is-visible"));
-}
+});
