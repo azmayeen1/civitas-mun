@@ -11,7 +11,7 @@ Website for GISMUN 2026, Glenrich International School's second Model United Nat
 - Delegate FAQ
 - Application information
 
-`admin.html` is only a public, browser-local editor preview; it does not authenticate anyone and cannot change the site for other visitors. The secure staff dashboard source is in `admin-appscript/`. Deploy that Google Apps Script app and use its URL for Google-account sign-in; add Secretariat members by their Google email, never by asking for their password. The Owner/Staff **Edit website** page commits validated content to `site-content.json` and triggers GitHub Pages deployment. See `admin-appscript/README.md` for setup.
+The public browser-local admin preview has been removed; it was not authenticated and was not suitable for real staff access or student data. The secure staff dashboard source is in `admin-appscript/`. Deploy that Google Apps Script app and use its URL for Google-account sign-in; add Secretariat members by their Google email, never by asking for their password. The Owner/Staff **Edit website** page commits validated content to `site-content.json` and triggers GitHub Pages deployment. See `admin-appscript/README.md` for setup.
 
 The site links to the official [GISMUN 2026 application form](https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform).
 The conference takes place on 10, 11 and 12 December 2026 at Glenrich International School. The external Google Form remains the official application route.
