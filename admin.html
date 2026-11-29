@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#091426" />
+    <title>GISMUN 2026 · Staff dashboard preview</title>
+    <link rel="icon" type="image/svg+xml" href="assets/gismun-mark.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .admin-page {
+        min-height: 100vh;
+        background: var(--paper);
+      }
+
+      .admin-topbar {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px clamp(18px, 5vw, 72px);
+        border-bottom: 1px solid #d6deea;
+        background: var(--paper);
+      }
+
+      .admin-topbar p,
+      .admin-topbar h1 {
+        margin: 0;
+      }
+
+      .admin-topbar h1 {
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 600;
+      }
+
+      .admin-topbar p {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .admin-home {
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .demo-banner {
+        padding: 11px clamp(18px, 5vw, 72px);
+        background: #fff0e8;
+        color: #75250f;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .admin-main {
+        width: min(1120px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: clamp(30px, 7vw, 76px) 0;
+      }
+
+      .login-panel {
+        width: min(480px, 100%);
+        margin: 5vh auto;
+        padding: clamp(24px, 6vw, 42px);
+        border: 1px solid #d6deea;
+        border-top: 4px solid var(--orange-neon);
+        background: white;
+        box-shadow: 12px 12px 0 var(--paper-dark);
+      }
+
+      .login-mark {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        place-items: center;
+        margin-bottom: 22px;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        color: var(--orange);
+        font-family: var(--serif);
+        font-size: 28px;
+        font-style: italic;
+      }
+
+      .login-panel h2,
+      .dashboard-heading h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(30px, 6vw, 46px);
+        font-weight: 500;
+        line-height: 1.05;
+      }
+
+      .login-panel > p:not(.section-label),
+      .dashboard-heading > p:not(.section-label) {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .preview-button {
+        min-height: 48px;
+        margin-top: 12px;
+        padding: 0 20px;
+        border: 0;
+        background: var(--green);
+        color: white;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .preview-button:hover {
+        background: var(--green-deep);
+      }
+
+      .preview-button:focus-visible,
+      .admin-home:focus-visible,
+      .back-button:focus-visible {
+        outline: 3px solid var(--orange-neon);
+        outline-offset: 4px;
+      }
+
+      .dashboard-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+
+      .dashboard-heading > div {
+        max-width: 660px;
+      }
+
+      .back-button {
+        padding: 10px 14px;
+        border: 1px solid #aeb9ca;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .stat-card,
+      .admin-panel,
+      .committee-card {
+        border: 1px solid #d6deea;
+        background: white;
+      }
+
+      .stat-card {
+        min-height: 120px;
+        padding: 18px;
+        border-top: 3px solid var(--blue-neon);
+      }
+
+      .stat-card:nth-child(even) {
+        border-top-color: var(--orange-neon);
+      }
+
+      .stat-card span,
+      .stat-card strong {
+        display: block;
+      }
+
+      .stat-card span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .stat-card strong {
+        margin-top: 10px;
+        font-family: var(--serif);
+        font-size: 32px;
+        font-weight: 500;
+      }
+
+      .admin-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(250px, .75fr);
+        gap: 18px;
+      }
+
+      .admin-panel {
+        padding: clamp(18px, 3vw, 26px);
+      }
+
+      .admin-panel + .admin-panel {
+        margin-top: 18px;
+      }
+
+      .admin-panel h3 {
+        margin: 0 0 8px;
+        font-family: var(--serif);
+        font-size: 23px;
+        font-weight: 500;
+      }
+
+      .admin-panel > p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .empty-state {
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px dashed #aeb9ca;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .committee-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 16px;
+      }
+
+      .committee-card {
+        padding: 12px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .committee-card span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+      }
+
+      .privacy-copy {
+        padding-left: 13px;
+        border-left: 3px solid var(--orange-neon);
+      }
+
+      .admin-footnote {
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 760px) {
+        .stat-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .admin-columns {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .admin-topbar {
+          align-items: flex-start;
+        }
+
+        .admin-topbar h1 {
+          font-size: 16px;
+        }
+
+        .dashboard-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .stat-card {
+          min-height: 105px;
+          padding: 14px;
+        }
+
+        .committee-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: .01ms !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-page">
+    <a class="skip-link" href="#main">Skip to dashboard</a>
+    <header class="admin-topbar">
+      <a class="brand" href="index.html" aria-label="GISMUN 2026 home">
+        <img class="brand-symbol" src="assets/gismun-mark.svg" alt="" />
+        <span class="brand-name">GISMUN<span>2026</span></span>
+      </a>
+      <div>
+        <h1>Staff dashboard</h1>
+        <p>10–12 December 2026 · Glenrich International School</p>
+      </div>
+      <a class="admin-home" href="index.html">Public site</a>
+    </header>
+
+    <div class="demo-banner" role="note">
+      Static preview only — this page has no authentication and stores no data. Do not enter a real password or student information.
+    </div>
+
+    <main id="main" class="admin-main">
+      <section id="login-screen" class="login-panel" aria-labelledby="login-title">
+        <div class="login-mark" aria-hidden="true">G</div>
+        <p class="section-label"><span>STAFF ACCESS</span></p>
+        <h2 id="login-title">Dashboard preview</h2>
+        <p>This GitHub Pages preview is public. It does not sign you in or protect information. Continue to see the empty dashboard layout; no delegate records are included.</p>
+        <button id="preview-button" class="preview-button" type="button">Open preview</button>
+        <p class="admin-footnote">For a private, working dashboard with real registrations, this page needs a secure server and an authorized staff account.</p>
+      </section>
+
+      <section id="dashboard-screen" hidden aria-labelledby="dashboard-title">
+        <div class="dashboard-heading">
+          <div>
+            <p class="section-label"><span>GISMUN 2026 · PREVIEW MODE</span></p>
+            <h2 id="dashboard-title">Conference dashboard</h2>
+            <p>There is no live registration data connected to this page.</p>
+          </div>
+          <button id="back-button" class="back-button" type="button">Back to preview sign-in</button>
+        </div>
+
+        <div class="stat-grid" aria-label="Registration overview">
+          <article class="stat-card"><span>Registered</span><strong>—</strong></article>
+          <article class="stat-card"><span>Payments verified</span><strong>—</strong></article>
+          <article class="stat-card"><span>Allocated</span><strong>—</strong></article>
+          <article class="stat-card"><span>Checked in</span><strong>—</strong></article>
+        </div>
+
+        <div class="admin-columns">
+          <div>
+            <section class="admin-panel" aria-labelledby="registrations-heading">
+              <h3 id="registrations-heading">Registrations</h3>
+              <p>Delegate records will appear here when a private backend is connected.</p>
+              <div class="empty-state">No registrations loaded. This preview contains no sample or real student records.</div>
+            </section>
+            <section class="admin-panel" aria-labelledby="payments-heading">
+              <h3 id="payments-heading">Payments</h3>
+              <p>Payment screenshots and verification actions are not available in this static preview.</p>
+              <div class="empty-state">No payment data connected.</div>
+            </section>
+          </div>
+          <div>
+            <section class="admin-panel" aria-labelledby="committees-heading">
+              <h3 id="committees-heading">Committees</h3>
+              <p>Configured committee list. Capacity and allocation totals have not been set.</p>
+              <div class="committee-list">
+                <div class="committee-card">DISEC<span>Capacity not set</span></div>
+                <div class="committee-card">SOCHUM<span>Capacity not set</span></div>
+                <div class="committee-card">ICJ<span>Capacity not set</span></div>
+                <div class="committee-card">IPC<span>Capacity not set</span></div>
+                <div class="committee-card">NATO<span>Capacity not set</span></div>
+                <div class="committee-card">UNHRC<span>Capacity not set</span></div>
+                <div class="committee-card">ECOFIN<span>Capacity not set</span></div>
+                <div class="committee-card">UNSC<span>Capacity not set</span></div>
+                <div class="committee-card">The Last Winter of the Romanovs<span>Capacity not set</span></div>
+                <div class="committee-card">Apollo 13 Mission<span>Capacity not set</span></div>
+              </div>
+            </section>
+            <section class="admin-panel" aria-labelledby="privacy-heading">
+              <h3 id="privacy-heading">Privacy reminder</h3>
+              <p class="privacy-copy">Students are minors. Only use an approved private system for names, contact details, payment screenshots and attendance.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const loginScreen = document.getElementById("login-screen");
+      const dashboardScreen = document.getElementById("dashboard-screen");
+      document.getElementById("preview-button").addEventListener("click", () => {
+        loginScreen.hidden = true;
+        dashboardScreen.hidden = false;
+        document.getElementById("dashboard-title").focus();
+      });
+      document.getElementById("back-button").addEventListener("click", () => {
+        dashboardScreen.hidden = true;
+        loginScreen.hidden = false;
+        document.getElementById("login-title").focus();
+      });
+      document.getElementById("dashboard-title").tabIndex = -1;
+    </script>
+  </body>
+</html>

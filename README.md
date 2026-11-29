@@ -11,6 +11,8 @@ Website for GISMUN 2026, Glenrich International School's second Model United Nat
 - Delegate FAQ
 - Application information
 
+The static staff dashboard preview is at `admin.html`. It is a public, display-only preview with no login verification, connected data, or sample delegate records; do not use it to manage real student information.
+
 The site links to the official [GISMUN 2026 application form](https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform).
 The conference takes place on 10, 11 and 12 December 2026 at Glenrich International School. The external Google Form remains the official application route.
 The official contact email is `gismunofficial26@gmail.com`.
