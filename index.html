@@ -5,9 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="GISMUN 2026 — Glenrich International School Model United Nations in Shatakul." />
     <title>GISMUN 2026 — Glenrich International School</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GISMUN 2026" />
+    <meta property="og:title" content="GISMUN 2026 — Glenrich International School" />
+    <meta property="og:description" content="The second Model United Nations conference hosted by Glenrich International School in Shatakul." />
+    <meta property="og:url" content="https://azmayeen1.github.io/civitas-mun/" />
+    <meta property="og:image" content="https://azmayeen1.github.io/civitas-mun/assets/gismun-social-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GISMUN 2026, the second MUN conference at Glenrich International School in Shatakul." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GISMUN 2026 — Glenrich International School" />
+    <meta name="twitter:description" content="The second Model United Nations conference hosted by Glenrich International School in Shatakul." />
+    <meta name="twitter:image" content="https://azmayeen1.github.io/civitas-mun/assets/gismun-social-preview.png" />
+    <meta name="twitter:image:alt" content="GISMUN 2026 conference identity and emblem." />
     <link rel="icon" type="image/svg+xml" href="assets/gismun-mark.svg" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
+    <!-- Site-wide analytics placeholder; add after confirming the production domain:
+    <script defer data-domain="YOUR_DOMAIN" src="https://plausible.io/js/script.js"></script>
+    -->
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,6 +57,19 @@
             Step into the world of diplomacy. Hear perspectives beyond your own,
             debate the issues that matter, and work together on a way forward.
           </p>
+          <div class="hero-event-details">
+            <div><span>DATES</span><strong data-event-date>[DATES]</strong></div>
+            <div><span>VENUE</span><strong data-event-venue>[VENUE]</strong></div>
+          </div>
+          <div class="countdown" data-countdown role="timer" aria-live="off" aria-label="GISMUN 2026 countdown">
+            <p class="countdown-status" data-countdown-status role="status">Countdown starts when the conference date is confirmed.</p>
+            <div class="countdown-units" data-countdown-units aria-hidden="true">
+              <span><b data-countdown-days>--</b><small>Days</small></span>
+              <span><b data-countdown-hours>--</b><small>Hours</small></span>
+              <span><b data-countdown-minutes>--</b><small>Minutes</small></span>
+              <span><b data-countdown-seconds>--</b><small>Seconds</small></span>
+            </div>
+          </div>
           <div class="hero-actions">
             <a class="button button-light apply-button" href="https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform" target="_blank" rel="noopener noreferrer">Apply to GISMUN <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
             <a class="text-link" href="apply.html">How to apply <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
@@ -56,10 +87,12 @@
         </div>
       </section>
 
-      <section class="quick-facts" aria-label="Conference highlights">
-        <div><span class="fact-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe" /></svg></span><p><strong>GISMUN 2026</strong><br />Model United Nations</p></div>
-        <div><span class="fact-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#map-pin" /></svg></span><p><strong>Glenrich International School</strong><br />Shatakul</p></div>
-        <div><span class="fact-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#sparkle" /></svg></span><p><strong>Research · Debate · Diplomacy</strong><br />Your voice belongs in the room</p></div>
+      <section class="quick-facts" aria-label="Conference information">
+        <div><span class="fact-label">DATES</span><strong data-event-date>[DATES]</strong></div>
+        <div><span class="fact-label">VENUE</span><strong data-event-venue>[VENUE]</strong></div>
+        <div><span class="fact-label">DELEGATE FEE</span><strong data-event-fee>[FEE]</strong></div>
+        <div><span class="fact-label">APPLICATION DEADLINE</span><strong data-event-deadline>[DEADLINE]</strong></div>
+        <div><span class="fact-label">DRESS CODE</span><strong data-event-dress-code>[DRESS CODE]</strong></div>
       </section>
 
       <section class="intro section-wrap" id="welcome">
@@ -135,10 +168,76 @@
         </figure>
       </section>
 
+      <section class="committee-preview section-wrap" aria-labelledby="committee-preview-title">
+        <div class="section-label"><span>04</span> COMMITTEES &amp; TOPICS</div>
+        <div class="section-heading-row">
+          <h2 id="committee-preview-title">Choose a room.<br /><em>Shape the debate.</em></h2>
+          <p>Explore the committees and topics planned for GISMUN 2026.</p>
+        </div>
+        <div class="committee-preview-grid" data-committee-preview aria-live="polite">
+          <p class="content-note">Committee details will be added when confirmed.</p>
+        </div>
+      </section>
+
+      <section class="secretariat-teaser">
+        <div class="section-wrap">
+          <div class="section-label section-label-light"><span>05</span> THE SECRETARIAT</div>
+          <div class="secretariat-teaser-layout">
+            <div>
+              <h2>Meet the people<br /><em>behind GISMUN.</em></h2>
+              <p>Get to know the team bringing this conference together.</p>
+            </div>
+            <div class="team-teaser-grid" data-secretariat-teaser role="group" aria-label="Secretariat team preview"></div>
+          </div>
+          <a class="inline-link" href="about.html#secretariat">Meet the Secretariat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
+        </div>
+      </section>
+
+      <section class="conference-highlights section-wrap" aria-labelledby="highlights-title">
+        <div class="section-label"><span>06</span> OUR FIRST CONFERENCE</div>
+        <div class="section-heading-row">
+          <h2 id="highlights-title">A beginning<br /><em>worth celebrating.</em></h2>
+          <p>Highlights from Glenrich International School's first MUN conference. Details will be added when confirmed.</p>
+        </div>
+        <div class="highlight-stats" data-highlight-stats></div>
+        <div class="highlight-gallery" data-highlight-gallery role="group" aria-label="First conference photo gallery"></div>
+        <div class="testimonial-grid" data-testimonials></div>
+      </section>
+
+      <section class="resources-section">
+        <div class="section-wrap">
+          <div class="section-label"><span>07</span> DELEGATE RESOURCES</div>
+          <div class="section-heading-row">
+            <h2>Get ready<br /><em>for the room.</em></h2>
+            <p>Use these guides to prepare for your GISMUN experience.</p>
+          </div>
+          <div class="resource-grid" data-resources></div>
+        </div>
+      </section>
+
+      <section class="sponsors-section section-wrap">
+        <div class="section-label"><span>08</span> SPONSORS &amp; PARTNERS</div>
+        <div class="section-heading-row">
+          <h2>Make a difference<br /><em>with us.</em></h2>
+          <a class="inline-link" href="mailto:officialgismun@gmail.com?subject=GISMUN%202026%20sponsorship">Become a sponsor <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
+        </div>
+        <div class="sponsor-row" data-sponsors role="list" aria-label="Sponsors and partners"></div>
+      </section>
+
+      <section class="registration-steps section-wrap" aria-labelledby="registration-steps-title">
+        <div class="section-label"><span>09</span> YOUR REGISTRATION JOURNEY</div>
+        <h2 id="registration-steps-title">Three steps<br /><em>to the table.</em></h2>
+        <div class="registration-step-grid">
+          <article class="registration-step" data-reveal><span>01</span><h3>Apply</h3><p>Complete the official GISMUN application form.</p></article>
+          <article class="registration-step" data-reveal><span>02</span><h3>Get confirmed</h3><p>Watch for confirmation and next steps from the organizers.</p></article>
+          <article class="registration-step" data-reveal><span>03</span><h3>Prepare</h3><p>Use the delegate resources to get ready for committee.</p></article>
+        </div>
+      </section>
+
       <section class="registration" id="apply">
         <div class="registration-shape" aria-hidden="true"></div>
         <div class="registration-inner">
-          <div class="section-label section-label-light"><span>03</span> YOUR NEXT MOVE</div>
+          <div class="section-label section-label-light"><span>10</span> YOUR NEXT MOVE</div>
           <h2>Have a voice.<br /><em>Make it count.</em></h2>
           <p>Ready to take part? Start your GISMUN 2026 application using the official form.</p>
           <a class="button button-light apply-button" href="https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform" target="_blank" rel="noopener noreferrer">Open application form <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
@@ -153,11 +252,19 @@
         <span class="brand-name">GISMUN<span>2026</span></span>
       </a>
       <p>Glenrich International School · Shatakul</p>
-      <a class="back-top" href="#home">BACK TO TOP <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up" /></svg></a>
+      <a class="back-top" href="#main">BACK TO TOP <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up" /></svg></a>
+      <div class="footer-contact">
+        <span class="value-number">CONTACT</span>
+        <a href="mailto:officialgismun@gmail.com" data-contact-email>officialgismun@gmail.com</a>
+        <span data-instagram-contact>Instagram: [HANDLE]</span>
+        <span data-whatsapp-contact>WhatsApp: [LINK]</span>
+        <a class="footer-delegations" href="mailto:officialgismun@gmail.com?subject=GISMUN%202026%20delegations%20and%20schools">Delegations &amp; schools <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
+      </div>
       <div class="footer-bottom">
         <span>© <span id="year"></span> GISMUN 2026</span>
         <a href="about.html">ABOUT THE CONFERENCE <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform" target="_blank" rel="noopener noreferrer">APPLY <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
+        <a href="committees.html">COMMITTEES <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
+        <a href="apply.html">APPLY <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
       </div>
     </footer>
   </body>
