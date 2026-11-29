@@ -61,6 +61,47 @@ const GISMUN_CONFIG = {
   },
 };
 
+const GISMUN_LOCAL_CONFIG_KEY = "gismun-site-content-override-v1";
+
+function mergeLocalSiteConfig(target, source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return;
+  Object.keys(target).forEach((key) => {
+    if (!Object.prototype.hasOwnProperty.call(source, key)) return;
+    const incoming = source[key];
+    if (Array.isArray(target[key])) {
+      if (Array.isArray(incoming)) target[key] = incoming;
+    } else if (target[key] && typeof target[key] === "object") {
+      mergeLocalSiteConfig(target[key], incoming);
+    } else if (typeof incoming === typeof target[key]) {
+      target[key] = incoming;
+    }
+  });
+}
+
+try {
+  window.GISMUN_DEFAULT_CONFIG = JSON.parse(JSON.stringify(GISMUN_CONFIG));
+} catch (error) {
+  window.GISMUN_DEFAULT_CONFIG = GISMUN_CONFIG;
+}
+
+window.GISMUN_CONFIG = GISMUN_CONFIG;
+
+async function loadSiteContentConfig() {
+  try {
+    const response = await fetch("site-content.json", { cache: "no-store" });
+    if (response.ok) mergeLocalSiteConfig(GISMUN_CONFIG, await response.json());
+  } catch (error) {
+    console.warn("Published GISMUN content config could not be loaded:", error.message);
+  }
+
+  try {
+    const savedContent = window.localStorage.getItem(GISMUN_LOCAL_CONFIG_KEY);
+    if (savedContent) mergeLocalSiteConfig(GISMUN_CONFIG, JSON.parse(savedContent));
+  } catch (error) {
+    console.warn("Saved GISMUN content could not be loaded:", error.message);
+  }
+}
+
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
   if (className) element.className = className;
@@ -73,12 +114,6 @@ function setConfiguredText(selector, value) {
     element.textContent = value;
   });
 }
-
-setConfiguredText("[data-event-date]", GISMUN_CONFIG.event.date);
-setConfiguredText("[data-event-venue]", GISMUN_CONFIG.event.venue);
-setConfiguredText("[data-event-fee]", GISMUN_CONFIG.event.delegateFee);
-setConfiguredText("[data-event-deadline]", GISMUN_CONFIG.event.applicationDeadline);
-setConfiguredText("[data-event-dress-code]", GISMUN_CONFIG.event.dressCode);
 
 function renderCommitteePreview() {
   const container = document.querySelector("[data-committee-preview]");
@@ -380,15 +415,23 @@ function startCountdown() {
   update();
 }
 
-renderCommitteePreview();
-renderCommitteeDirectory();
-renderSecretariat();
-renderPreviousConference();
-renderSponsors();
-renderResources();
-renderContactLinks();
-startCountdown();
-activateAvailableResources();
+window.GISMUN_CONFIG_READY = loadSiteContentConfig().then(() => {
+  setConfiguredText("[data-event-date]", GISMUN_CONFIG.event.date);
+  setConfiguredText("[data-event-venue]", GISMUN_CONFIG.event.venue);
+  setConfiguredText("[data-event-fee]", GISMUN_CONFIG.event.delegateFee);
+  setConfiguredText("[data-event-deadline]", GISMUN_CONFIG.event.applicationDeadline);
+  setConfiguredText("[data-event-dress-code]", GISMUN_CONFIG.event.dressCode);
+  renderCommitteePreview();
+  renderCommitteeDirectory();
+  renderSecretariat();
+  renderPreviousConference();
+  renderSponsors();
+  renderResources();
+  renderContactLinks();
+  startCountdown();
+  activateAvailableResources();
+  return GISMUN_CONFIG;
+});
 
 document.querySelectorAll("[data-faq-question]").forEach((button) => {
   button.addEventListener("click", () => {

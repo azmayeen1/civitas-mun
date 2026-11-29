@@ -1,0 +1,234 @@
+{
+  "event": {
+    "date": "10, 11 and 12 December 2026",
+    "dateTime": "2026-12-10T00:00:00",
+    "venue": "Glenrich International School",
+    "delegateFee": "[PLACEHOLDER: delegate fee]",
+    "applicationDeadline": "[PLACEHOLDER: application deadline]",
+    "dressCode": "[PLACEHOLDER: dress code]"
+  },
+  "committees": [
+    {
+      "name": "DISEC",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "Small arms trafficking",
+      "featured": true,
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "Small arms trafficking",
+        "The arms race in outer space"
+      ]
+    },
+    {
+      "name": "SOCHUM",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "Indigenous and rural women's rights",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "Indigenous and rural women's rights",
+        "Segregation of people with disabilities"
+      ]
+    },
+    {
+      "name": "ICJ",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "The Corfu Channel Case",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "The Corfu Channel Case",
+        "Nicaragua v. United States"
+      ]
+    },
+    {
+      "name": "IPC",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "Media Bias, AI Propaganda, and the Rules of Conflict Reporting",
+      "theme": "Media Bias, AI Propaganda, and the Rules of Conflict Reporting",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": []
+    },
+    {
+      "name": "UNHRC",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "Safe drinking water and sanitation",
+      "featured": true,
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "Safe drinking water and sanitation",
+        "Denial of humanitarian aid in conflict zones"
+      ]
+    },
+    {
+      "name": "ECOFIN",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "The new global currency order",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "The new global currency order",
+        "Sovereign wealth funds and FDI in critical infrastructure"
+      ]
+    },
+    {
+      "name": "UNSC",
+      "group": "General Assembly and UN bodies",
+      "type": "standard",
+      "topic": "Red Sea and Bab-el-Mandeb maritime threats",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "Red Sea and Bab-el-Mandeb maritime threats",
+        "The Programme of Work for October 1973"
+      ]
+    },
+    {
+      "name": "NATO",
+      "group": "Regional alliance",
+      "type": "standard",
+      "topic": "Defence against Russian cyber and hybrid threats",
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "Defence against Russian cyber and hybrid threats",
+        "Criteria for Ukraine's full membership"
+      ]
+    },
+    {
+      "name": "The Last Winter of the Romanovs (1916–17)",
+      "group": "Crisis committees",
+      "type": "crisis",
+      "topic": "[PLACEHOLDER: draft agenda]",
+      "featured": true,
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "[PLACEHOLDER: draft agendas]"
+      ]
+    },
+    {
+      "name": "Apollo 13 Mission (1970)",
+      "group": "Crisis committees",
+      "type": "crisis",
+      "topic": "[PLACEHOLDER: draft agenda]",
+      "featured": true,
+      "mandate": "[PLACEHOLDER: 2–3 sentence mandate summary]",
+      "agendas": [
+        "[PLACEHOLDER: draft agendas]"
+      ]
+    }
+  ],
+  "secretariat": [
+    {
+      "name": "[PLACEHOLDER: name]",
+      "initials": "?",
+      "role": "[PLACEHOLDER: role]",
+      "bio": "[PLACEHOLDER: bio]",
+      "photo": ""
+    },
+    {
+      "name": "[PLACEHOLDER: name]",
+      "initials": "?",
+      "role": "[PLACEHOLDER: role]",
+      "bio": "[PLACEHOLDER: bio]",
+      "photo": ""
+    },
+    {
+      "name": "[PLACEHOLDER: name]",
+      "initials": "?",
+      "role": "[PLACEHOLDER: role]",
+      "bio": "[PLACEHOLDER: bio]",
+      "photo": ""
+    }
+  ],
+  "previousConference": {
+    "stats": [
+      {
+        "label": "DELEGATES",
+        "value": "[PLACEHOLDER]"
+      },
+      {
+        "label": "SCHOOLS",
+        "value": "[PLACEHOLDER]"
+      },
+      {
+        "label": "COMMITTEES",
+        "value": "[PLACEHOLDER]"
+      },
+      {
+        "label": "RESOLUTIONS PASSED",
+        "value": "[PLACEHOLDER]"
+      }
+    ],
+    "gallery": [
+      {
+        "image": "",
+        "alt": "[PLACEHOLDER: photo description]",
+        "caption": "[PLACEHOLDER: photo caption]"
+      },
+      {
+        "image": "",
+        "alt": "[PLACEHOLDER: photo description]",
+        "caption": "[PLACEHOLDER: photo caption]"
+      },
+      {
+        "image": "",
+        "alt": "[PLACEHOLDER: photo description]",
+        "caption": "[PLACEHOLDER: photo caption]"
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "[PLACEHOLDER: delegate testimonial]",
+        "name": "[PLACEHOLDER: delegate name]",
+        "school": "[PLACEHOLDER: school]"
+      },
+      {
+        "quote": "[PLACEHOLDER: delegate testimonial]",
+        "name": "[PLACEHOLDER: delegate name]",
+        "school": "[PLACEHOLDER: school]"
+      }
+    ]
+  },
+  "sponsors": [
+    {
+      "name": "[PLACEHOLDER: partner name]",
+      "logo": ""
+    },
+    {
+      "name": "[PLACEHOLDER: partner name]",
+      "logo": ""
+    },
+    {
+      "name": "[PLACEHOLDER: partner name]",
+      "logo": ""
+    },
+    {
+      "name": "[PLACEHOLDER: partner name]",
+      "logo": ""
+    }
+  ],
+  "resources": [
+    {
+      "title": "Background Guides",
+      "description": "Research your committee and agenda.",
+      "file": "assets/resources/background-guides.pdf"
+    },
+    {
+      "title": "Rules of Procedure",
+      "description": "Review how committee debate works.",
+      "file": "assets/resources/rules-of-procedure.pdf"
+    },
+    {
+      "title": "Delegate Prep Checklist",
+      "description": "Keep your preparation on track.",
+      "file": "assets/resources/delegate-prep-checklist.pdf"
+    }
+  ],
+  "contact": {
+    "email": "gismunofficial26@gmail.com",
+    "instagramHandle": "[HANDLE]",
+    "whatsappUrl": "[LINK]"
+  }
+}
