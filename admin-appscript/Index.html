@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#111827">
+    <title>GISMUN 2026 · Admin</title>
+    <style><?!= include_('Styles'); ?></style>
+  </head>
+  <body>
+    <div id="loading" class="screen-state" role="status" aria-live="polite">
+      <div class="state-mark" aria-hidden="true">G</div>
+      <p>Checking your access…</p>
+    </div>
+    <main id="locked" class="screen-state" hidden>
+      <div class="state-mark" aria-hidden="true">!</div>
+      <h1>Dashboard locked</h1>
+      <p id="locked-message">Your session ended after inactivity.</p>
+      <button id="unlock-button" class="button button-primary" type="button">Sign in again</button>
+    </main>
+    <div id="app" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="GISMUN 2026 admin dashboard home">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span><strong>GISMUN 2026</strong><small>Staff dashboard</small></span>
+        </a>
+        <div class="top-actions">
+          <span id="profile-email" class="profile-email"></span>
+          <span id="profile-role" class="role-badge"></span>
+          <button id="theme-toggle" class="button button-quiet" type="button" aria-label="Switch color theme">Dark mode</button>
+          <button id="logout-button" class="button button-quiet" type="button">Lock</button>
+        </div>
+      </header>
+
+      <div class="privacy-note" role="note">
+        Student data is private. Keep this screen with staff, lock it when you step away, and export only when needed.
+      </div>
+
+      <div class="layout">
+        <nav id="navigation" class="navigation" aria-label="Dashboard sections"></nav>
+        <main id="main-content" class="main-content">
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+          <section id="view-overview" class="view" aria-labelledby="overview-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">GISMUN 2026 · Staff view</p>
+              <h1 id="overview-title">Conference overview</h1>
+              <p id="event-summary" class="muted"></p>
+            </div>
+            <div class="stat-grid" id="overview-stats"></div>
+            <div class="split-grid">
+              <section class="panel">
+                <div class="panel-heading"><h2>Committee capacity</h2><span class="subtle">Assigned delegates</span></div>
+                <div id="committee-fills" class="fill-list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-heading"><h2>Registrations by grade</h2><span class="subtle">Grades 8–12</span></div>
+                <div id="grade-counts" class="grade-list"></div>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panel-heading"><h2>Recent activity</h2><span class="subtle">Record IDs only</span></div>
+              <div id="recent-activity" class="activity-list"></div>
+            </section>
+          </section>
+
+          <section id="view-registrations" class="view" aria-labelledby="registrations-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Records · Owner and Staff</p>
+              <h1 id="registrations-title">Registrations</h1>
+              <p class="muted">Search and filter the roster. Contact numbers and student IDs stay masked until revealed.</p>
+            </div>
+            <div class="filter-bar">
+              <label class="search-field">Search
+                <input id="reg-query" type="search" autocomplete="off" placeholder="Name, email or record ID">
+              </label>
+              <label>Grade
+                <select id="reg-grade"><option value="">All grades</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+              </label>
+              <label>Preferred committee<select id="reg-committee"><option value="">All committees</option></select></label>
+              <label>Payment<select id="reg-payment"><option value="">Any status</option><option>Pending</option><option>Verified</option><option>Rejected</option></select></label>
+              <label>Allocation<select id="reg-allocated"><option value="">Any</option><option value="yes">Allocated</option><option value="no">Not allocated</option></select></label>
+              <label>Previous MUN<select id="reg-experience"><option value="">Any</option><option>Yes</option><option>No</option></select></label>
+              <label>Sort<select id="reg-sort"><option value="Full Name">Name</option><option value="Grade">Grade</option><option value="Preferred Committee">Preference</option><option value="Payment Status">Payment</option></select></label>
+              <label>Order<select id="reg-direction"><option value="asc">A–Z / low–high</option><option value="desc">Z–A / high–low</option></select></label>
+              <button id="reg-refresh" class="button button-primary" type="button">Apply filters</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption class="sr-only">GISMUN registrations</caption>
+                <thead><tr><th scope="col">Delegate</th><th scope="col">Grade / section</th><th scope="col">Student ID</th><th scope="col">School email</th><th scope="col">Contact</th><th scope="col">Preference</th><th scope="col">Previous MUN</th><th scope="col">Payment</th><th scope="col">Open</th></tr></thead>
+                <tbody id="registrations-body"></tbody>
+              </table>
+              <p id="registrations-empty" class="empty-state" hidden>No registrations match these filters.</p>
+            </div>
+          </section>
+
+          <section id="view-payments" class="view" aria-labelledby="payments-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">bKash · Manual verification</p>
+              <h1 id="payments-title">Payments</h1>
+              <p class="muted">Check the screenshot and the name-and-grade reference before you approve or reject.</p>
+            </div>
+            <div class="filter-bar">
+              <label class="search-field">Find a delegate<input id="payments-search" type="search" autocomplete="off" placeholder="Name or record ID"></label>
+              <label>Payment status<select id="payments-status"><option value="">All statuses</option><option>Pending</option><option>Verified</option><option>Rejected</option></select></label>
+            </div>
+            <div id="payments-list" class="record-list"></div>
+            <p id="payments-empty" class="empty-state" hidden>No payment records yet.</p>
+          </section>
+
+          <section id="view-allocations" class="view" aria-labelledby="allocations-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Committees · Owner and Staff</p>
+              <h1 id="allocations-title">Committee allocation</h1>
+              <p class="muted">Assign, move or clear a delegate. Capacity warnings do not block an assignment.</p>
+            </div>
+            <div id="allocation-capacities" class="capacity-grid"></div>
+            <div class="filter-bar sticky-search">
+              <label class="search-field">Find a delegate<input id="allocation-query" type="search" placeholder="Name or record ID"></label>
+              <label>Payment<select id="allocation-payment"><option value="">Any status</option><option>Verified</option><option>Pending</option><option>Rejected</option></select></label>
+            </div>
+            <div id="allocations-list" class="record-list"></div>
+            <p id="allocations-empty" class="empty-state" hidden>No delegates match this search.</p>
+          </section>
+
+          <section id="view-emails" class="view" aria-labelledby="emails-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Templates · Gmail quota applies</p>
+              <h1 id="emails-title">Email tools</h1>
+              <p class="muted">Preview before sending. Select one record ID or add at least one filter for a group.</p>
+            </div>
+            <div class="split-grid">
+              <section class="panel">
+                <h2>Compose</h2>
+                <label>Template<select id="email-template"></select></label>
+                <label>One delegate · record ID <input id="email-record-id" type="text" autocomplete="off" placeholder="rec_…"></label>
+                <p class="form-divider">or filter a group</p>
+                <div class="form-grid">
+                  <label>Grade<select id="email-grade"><option value="">Any grade</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+                  <label>Preferred committee<select id="email-committee"><option value="">Any committee</option></select></label>
+                  <label>Payment<select id="email-payment"><option value="">Any status</option><option>Pending</option><option>Verified</option><option>Rejected</option></select></label>
+                  <label>Allocation<select id="email-allocated"><option value="">Any</option><option value="yes">Allocated</option><option value="no">Not allocated</option></select></label>
+                  <label>Previous MUN<select id="email-experience"><option value="">Any</option><option>Yes</option><option>No</option></select></label>
+                </div>
+                <div class="button-row">
+                  <button id="email-preview-button" class="button button-secondary" type="button">Preview</button>
+                  <button id="email-send-button" class="button button-primary" type="button">Send</button>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-heading"><h2>Email preview</h2><span id="email-preview-to" class="subtle"></span></div>
+                <h3 id="email-preview-subject" class="preview-subject">Choose a template and record to preview.</h3>
+                <pre id="email-preview-body" class="email-preview"></pre>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panel-heading"><h2>Sent log</h2><button id="email-log-refresh" class="button button-quiet" type="button">Refresh</button></div>
+              <div id="email-log-list" class="activity-list"></div>
+            </section>
+          </section>
+
+          <section id="view-exports" class="view" aria-labelledby="exports-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Private files · Owner and Staff</p>
+              <h1 id="exports-title">Exports</h1>
+              <p class="muted">Downloads contain student information. Store them only in approved locations and delete them when no longer needed.</p>
+            </div>
+            <div class="export-grid">
+              <button class="export-card" type="button" data-export="registrations"><strong>Registrations</strong><span>Roster fields, including contact details</span><em>Download CSV</em></button>
+              <button class="export-card" type="button" data-export="allocations"><strong>Allocations</strong><span>Committee and country / portfolio</span><em>Download CSV</em></button>
+              <button class="export-card" type="button" data-export="attendance"><strong>Attendance</strong><span>Day 1, Day 2 and Day 3 check-ins</span><em>Download CSV</em></button>
+            </div>
+          </section>
+
+          <section id="view-checkin" class="view" aria-labelledby="checkin-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Registration desk · Desk role</p>
+              <h1 id="checkin-title">Delegate check-in</h1>
+              <p class="muted">The desk view contains no contact details, student IDs or payment information.</p>
+            </div>
+            <section class="panel scanner-panel">
+              <div class="form-grid">
+                <label>Conference day<select id="checkin-day"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
+                <div class="scanner-actions"><button id="scanner-start" class="button button-primary" type="button">Start camera scanner</button><button id="scanner-stop" class="button button-secondary" type="button" disabled>Stop scanner</button></div>
+              </div>
+              <video id="scanner-video" class="scanner-video" playsinline muted aria-label="Camera view for scanning delegate QR codes"></video>
+              <p id="scanner-support" class="subtle">Camera scanning needs HTTPS and a browser with BarcodeDetector. Manual search is available below.</p>
+              <div id="checkin-result" class="checkin-result" role="status" aria-live="assertive" hidden></div>
+            </section>
+            <section class="panel">
+              <h2>Manual search</h2>
+              <label class="search-field">Name, grade or record ID<input id="desk-query" type="search" autocomplete="off" placeholder="Search verified delegates"></label>
+              <div id="desk-results" class="record-list"></div>
+              <p id="desk-empty" class="empty-state" hidden>No verified delegates found.</p>
+            </section>
+          </section>
+
+          <section id="view-admins" class="view" aria-labelledby="admins-title" hidden>
+            <div class="page-heading"><p class="eyebrow">Owner only</p><h1 id="admins-title">Admin access</h1><p class="muted">Deactivate accounts instead of deleting them; the audit history stays intact.</p></div>
+            <section class="panel">
+              <h2>Add or update an admin</h2>
+              <form id="admin-form" class="form-grid">
+                <label>Email<input id="admin-email" type="email" required autocomplete="off"></label>
+                <label>Name<input id="admin-name" type="text" required maxlength="100"></label>
+                <label>Role<select id="admin-role"><option>Staff</option><option>Desk</option><option>Owner</option></select></label>
+                <label class="check-label"><input id="admin-active" type="checkbox" checked> Active</label>
+                <button class="button button-primary" type="submit">Save admin</button>
+              </form>
+            </section>
+            <section class="panel"><div class="panel-heading"><h2>Current allowlist</h2><button id="admins-refresh" class="button button-quiet" type="button">Refresh</button></div><div id="admins-list" class="record-list"></div></section>
+          </section>
+
+          <section id="view-audit" class="view" aria-labelledby="audit-title" hidden>
+            <div class="page-heading"><p class="eyebrow">Append-only activity · Owner only</p><h1 id="audit-title">Audit log</h1><p class="muted">Entries use record IDs rather than delegate details.</p></div>
+            <section class="panel"><div class="panel-heading"><h2>Latest activity</h2><button id="audit-refresh" class="button button-quiet" type="button">Refresh</button></div><div id="audit-list" class="activity-list"></div></section>
+          </section>
+
+          <section id="view-settings" class="view" aria-labelledby="settings-title" hidden>
+            <div class="page-heading"><p class="eyebrow">Owner only</p><h1 id="settings-title">Settings</h1><p class="muted">Closing registration updates the connected Google Form. Confirm the form ID is configured before changing this setting.</p></div>
+            <section class="panel">
+              <h2>Conference and registration</h2>
+              <form id="settings-form" class="form-grid">
+                <label>Dates<input id="setting-dates" type="text" maxlength="120" required></label>
+                <label>Venue<input id="setting-venue" type="text" maxlength="120" required></label>
+                <label class="check-label"><input id="setting-open" type="checkbox"> Registration is open</label>
+                <button class="button button-primary" type="submit">Save settings</button>
+              </form>
+              <div class="button-row">
+                <button id="import-responses" class="button button-secondary" type="button">Import new Google Form responses</button>
+              </div>
+            </section>
+            <section class="panel">
+              <h2>Committee capacities</h2>
+              <div class="form-grid">
+                <label>Committee<select id="capacity-committee"></select></label>
+                <label>Capacity<input id="capacity-value" type="number" min="1" max="5000" step="1"></label>
+                <button id="capacity-save" class="button button-secondary" type="button">Save capacity</button>
+              </div>
+              <div id="settings-capacities" class="capacity-grid"></div>
+            </section>
+            <section class="panel">
+              <h2>Email templates</h2>
+              <p class="subtle">Use {{fullName}}, {{grade}}, {{committee}}, {{countryPortfolio}} and {{paymentReference}}. Wording is intentionally not prefilled.</p>
+              <div class="form-grid">
+                <label>Template<select id="template-edit-select"></select></label>
+                <label>Subject<input id="template-subject" type="text" maxlength="200"></label>
+                <label class="wide-field">Body<textarea id="template-body" rows="8" maxlength="8000"></textarea></label>
+                <label class="check-label"><input id="template-active" type="checkbox"> Active</label>
+                <button id="template-save" class="button button-secondary" type="button">Save template</button>
+              </div>
+            </section>
+          </section>
+
+          <section id="view-sitecontent" class="view" aria-labelledby="sitecontent-title" hidden>
+            <div class="page-heading">
+              <p class="eyebrow">Owner only · Public website</p>
+              <h1 id="sitecontent-title">Edit website content</h1>
+              <p class="muted">Update event placeholders, committee topics, Secretariat profiles, stats, sponsors, resources and contact details. Saving here publishes the JSON through the connected site configuration endpoint.</p>
+            </div>
+            <section class="panel">
+              <div class="privacy-note" role="note">Only public conference information belongs here. Never add passwords, student records, private contact lists or payment data.</div>
+              <label for="sitecontent-json">Site content JSON</label>
+              <textarea id="sitecontent-json" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+              <div class="button-row">
+                <button id="sitecontent-load" class="button button-secondary" type="button">Load saved content</button>
+                <button id="sitecontent-save" class="button button-primary" type="button">Save and publish</button>
+                <button id="sitecontent-download" class="button button-quiet" type="button">Download JSON backup</button>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">Registration detail</p><h2 id="detail-title">Delegate</h2><p id="detail-record-id" class="subtle"></p></div>
+        <button id="detail-close" class="button button-quiet" type="button" aria-label="Close delegate details">Close</button>
+      </div>
+      <div id="detail-content"></div>
+    </dialog>
+    <script><?!= include_('Client'); ?></script>
+  </body>
+</html>

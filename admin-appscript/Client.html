@@ -1,0 +1,1210 @@
+"use strict";
+
+const state = {
+  profile: null,
+  activeView: "",
+  committees: [],
+  registrations: [],
+  payments: [],
+  templates: [],
+  currentDetail: null,
+  scannerStream: null,
+  scannerDetector: null,
+  scanTimer: null,
+  scanBusy: false,
+  lastScanned: "",
+  idleTimer: null,
+  noticeTimer: null,
+  locked: false,
+};
+
+const VIEWS = [
+  ["overview", "Overview"],
+  ["registrations", "Registrations"],
+  ["payments", "Payments"],
+  ["allocations", "Allocations"],
+  ["emails", "Email tools"],
+  ["exports", "Exports"],
+  ["checkin", "Check-in"],
+  ["admins", "Admin access"],
+  ["audit", "Audit log"],
+  ["settings", "Settings"],
+  ["sitecontent", "Edit website"],
+];
+
+document.addEventListener("DOMContentLoaded", initialize);
+
+async function initialize() {
+  applySavedTheme();
+  document.getElementById("unlock-button").addEventListener("click", () => window.location.reload());
+  document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+  document.getElementById("logout-button").addEventListener("click", () => lockDashboard("You locked the dashboard."));
+  document.getElementById("detail-close").addEventListener("click", closeDetail);
+  document.getElementById("detail-dialog").addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) closeDetail();
+  });
+  wireControls();
+  ["pointerdown", "keydown", "touchstart", "mousemove"].forEach((eventName) => {
+    document.addEventListener(eventName, resetIdleTimer, { passive: true });
+  });
+  try {
+    const result = await rpc("apiBootstrap");
+    state.profile = result.profile;
+    document.getElementById("profile-email").textContent = state.profile.email;
+    document.getElementById("profile-role").textContent = state.profile.role;
+    renderNavigation(result.modules);
+    document.getElementById("loading").hidden = true;
+    document.getElementById("app").hidden = false;
+    resetIdleTimer();
+    const firstView = state.profile.role === "Desk" ? "checkin" : "overview";
+    await showView(firstView);
+  } catch (error) {
+    document.getElementById("loading").hidden = true;
+    showLockedScreen(error.message || "Access denied.");
+  }
+}
+
+function wireControls() {
+  document.getElementById("reg-refresh").addEventListener("click", () => run(loadRegistrations));
+  document.getElementById("reg-query").addEventListener("keydown", enterToSearch);
+  document.getElementById("reg-sort").addEventListener("change", () => run(loadRegistrations));
+  document.getElementById("payments-search").addEventListener("input", renderPayments);
+  document.getElementById("payments-status").addEventListener("change", renderPayments);
+  document.getElementById("allocation-query").addEventListener("input", renderAllocations);
+  document.getElementById("allocation-payment").addEventListener("change", renderAllocations);
+  document.getElementById("email-preview-button").addEventListener("click", () => run(previewEmail));
+  document.getElementById("email-send-button").addEventListener("click", () => run(sendEmail));
+  document.getElementById("email-log-refresh").addEventListener("click", () => run(loadEmailLog));
+  document.querySelectorAll("[data-export]").forEach((button) => {
+    button.addEventListener("click", () => run(() => downloadExport(button.dataset.export)));
+  });
+  document.getElementById("admin-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    run(saveAdmin);
+  });
+  document.getElementById("admins-refresh").addEventListener("click", () => run(loadAdmins));
+  document.getElementById("audit-refresh").addEventListener("click", () => run(loadAudit));
+  document.getElementById("settings-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    run(saveSettings);
+  });
+  document.getElementById("import-responses").addEventListener("click", () => run(importFormResponses));
+  document.getElementById("capacity-save").addEventListener("click", () => run(saveCapacity));
+  document.getElementById("template-edit-select").addEventListener("change", loadTemplateEditor);
+  document.getElementById("template-save").addEventListener("click", () => run(saveTemplate));
+  document.getElementById("sitecontent-load").addEventListener("click", () => run(loadSiteContentEditor));
+  document.getElementById("sitecontent-save").addEventListener("click", () => run(saveSiteContent));
+  document.getElementById("sitecontent-download").addEventListener("click", () => run(downloadSiteContent));
+  document.getElementById("scanner-start").addEventListener("click", () => run(startScanner));
+  document.getElementById("scanner-stop").addEventListener("click", stopScanner);
+  document.getElementById("desk-query").addEventListener("input", debounceDeskSearch);
+}
+
+function rpc(name, payload) {
+  return new Promise((resolve, reject) => {
+    const runner = google.script.run
+      .withSuccessHandler((result) => {
+        if (state.locked && name !== "apiLogout") {
+          reject(new Error("Session expired. Reload the dashboard to sign in again."));
+        } else {
+          resolve(result);
+        }
+      })
+      .withFailureHandler((error) => reject(new Error(error && error.message ? error.message : "The request failed.")));
+    if (payload === undefined) runner[name]();
+    else runner[name](payload);
+  });
+}
+
+async function run(action) {
+  if (state.locked) return;
+  clearNotice();
+  try {
+    await action();
+  } catch (error) {
+    if (state.locked) return;
+    if (/session expired|access denied/i.test(String(error.message))) {
+      lockDashboard(error.message);
+      return;
+    }
+    showNotice(error.message || "Something went wrong.", "error");
+  }
+}
+
+function renderNavigation(modules) {
+  const nav = document.getElementById("navigation");
+  const list = element("div", "nav-list");
+  VIEWS.filter(([key]) => modules.includes(key)).forEach(([key, title]) => {
+    const button = element("button", "nav-button", title);
+    button.type = "button";
+    button.dataset.view = key;
+    button.addEventListener("click", () => run(() => showView(key)));
+    list.append(button);
+  });
+  nav.replaceChildren(list);
+}
+
+async function showView(name) {
+  if (!state.profile) return;
+  stopScanner();
+  state.activeView = name;
+  document.querySelectorAll(".view").forEach((view) => { view.hidden = view.id !== `view-${name}`; });
+  document.querySelectorAll(".nav-button").forEach((button) => {
+    if (button.dataset.view === name) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  const loaders = {
+    overview: loadOverview,
+    registrations: loadRegistrations,
+    payments: loadPayments,
+    allocations: loadAllocations,
+    emails: loadEmails,
+    exports: async () => {},
+    checkin: async () => {},
+    admins: loadAdmins,
+    audit: loadAudit,
+    settings: loadSettings,
+    sitecontent: loadSiteContentEditor,
+  };
+  if (loaders[name]) await loaders[name]();
+  const heading = document.querySelector(`#view-${name} .page-heading h1`);
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+}
+
+async function loadCommitteeOptions() {
+  if (!state.committees.length) state.committees = await rpc("apiGetCommitteeList");
+  const selects = ["reg-committee", "email-committee"];
+  selects.forEach((id) => {
+    const select = document.getElementById(id);
+    const first = select.options[0];
+    select.replaceChildren(first);
+    state.committees.filter((item) => item.active).forEach((item) => {
+      select.add(new Option(item.name, item.name));
+    });
+  });
+}
+
+async function loadOverview() {
+  const data = await rpc("apiGetOverview");
+  document.getElementById("event-summary").textContent =
+    [data.event.dates, data.event.venue].filter(Boolean).join(" · ") +
+    (data.event.registrationOpen ? " · Registration open" : " · Registration closed");
+  const stats = [
+    ["Registered", data.totals.registered],
+    ["Payment verified", data.totals.paymentVerified],
+    ["Allocated", data.totals.allocated],
+    ["Checked in", data.totals.checkedIn],
+  ];
+  document.getElementById("overview-stats").replaceChildren(...stats.map(([label, count]) => {
+    const card = element("div", "stat-card");
+    card.append(element("span", "", label), element("strong", "", String(count)));
+    return card;
+  }));
+  const fills = document.getElementById("committee-fills");
+  if (!data.committees.length) fills.replaceChildren(element("p", "muted", "Add committee rows to the Committees sheet."));
+  else fills.replaceChildren(...data.committees.map((item) => {
+    const row = element("div", "fill-row");
+    const label = element("span", "", item.name);
+    const track = element("div", "fill-track");
+    const progress = element("span");
+    progress.style.width = `${item.percent == null ? 0 : item.percent}%`;
+    track.append(progress);
+    const count = item.capacity == null
+      ? `${item.allocated} · capacity unset`
+      : `${item.allocated} / ${item.capacity}`;
+    row.append(label, track, element("strong", "", count));
+    return row;
+  }));
+  const gradeItems = Object.entries(data.grades);
+  const maxGrade = Math.max(1, ...gradeItems.map(([, count]) => count));
+  document.getElementById("grade-counts").replaceChildren(...gradeItems.map(([grade, count]) => {
+    const row = element("div", "grade-row");
+    const track = element("div", "grade-track");
+    const progress = element("span");
+    progress.style.width = `${Math.round(count / maxGrade * 100)}%`;
+    track.append(progress);
+    row.append(element("span", "", `Grade ${grade}`), track, element("strong", "", String(count)));
+    return row;
+  }));
+  renderActivity(document.getElementById("recent-activity"), data.recentActivity);
+}
+
+function registrationFilters() {
+  return {
+    query: value("reg-query"),
+    grade: value("reg-grade"),
+    committee: value("reg-committee"),
+    paymentStatus: value("reg-payment"),
+    allocated: value("reg-allocated"),
+    previousMUN: value("reg-experience"),
+    sortBy: value("reg-sort"),
+    sortDirection: value("reg-direction"),
+  };
+}
+
+async function loadRegistrations() {
+  await loadCommitteeOptions();
+  state.registrations = await rpc("apiListRegistrations", registrationFilters());
+  renderRegistrations();
+}
+
+function renderRegistrations() {
+  const body = document.getElementById("registrations-body");
+  const rows = state.registrations.map((record) => {
+    const row = element("tr");
+    const nameCell = tableCell("Delegate");
+    const name = element("div", "delegate-cell");
+    name.append(element("strong", "", record.fullName), element("small", "", record.id));
+    nameCell.append(name);
+    row.append(nameCell);
+    row.append(tableCell("Grade / section", `Grade ${record.grade}${record.section ? ` · ${record.section}` : ""}`));
+    row.append(tableCell("Student ID", record.studentId || "—"));
+    row.append(tableCell("School email", record.schoolEmail || "—"));
+    row.append(tableCell("Contact", record.contactNumber || "—"));
+    row.append(tableCell("Preference", record.preferredCommittee || "—"));
+    row.append(tableCell("Previous MUN", record.previousMUN || "—"));
+    const status = tableCell("Payment");
+    status.append(statusBadge(record.paymentStatus));
+    row.append(status);
+    const open = tableCell("Open");
+    const button = smallButton("Details", "button-secondary");
+    button.addEventListener("click", () => run(() => openDetail(record.id)));
+    open.append(button);
+    row.append(open);
+    return row;
+  });
+  body.replaceChildren(...rows);
+  document.getElementById("registrations-empty").hidden = rows.length > 0;
+}
+
+async function loadPayments() {
+  state.payments = await rpc("apiGetPayments");
+  renderPayments();
+}
+
+function renderPayments() {
+  const query = value("payments-search").toLowerCase();
+  const statusFilter = value("payments-status");
+  const records = state.payments.filter((record) =>
+    (!query || `${record.fullName} ${record.id} ${record.grade}`.toLowerCase().includes(query)) &&
+    (!statusFilter || record.status === statusFilter),
+  );
+  const host = document.getElementById("payments-list");
+  const cards = records.map((record) => {
+    const card = element("article", "record-card");
+    const header = element("div", "record-card-header");
+    const title = element("div");
+    title.append(element("h3", "", record.fullName), element("p", "", `${record.id} · Grade ${record.grade}${record.section ? ` · ${record.section}` : ""}`));
+    header.append(title, statusBadge(record.status));
+    const ref = element("p");
+    ref.append(element("strong", "", "Reference: "), document.createTextNode(record.reference));
+    card.append(header, ref);
+    if (record.screenshotUrl) {
+      const link = element("a", "external-link", "Open payment screenshot");
+      link.href = record.screenshotUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.append(link);
+    } else {
+      card.append(element("p", "", "No valid screenshot link on file."));
+    }
+    const note = element("label");
+    note.append(document.createTextNode("Verification note"));
+    const noteInput = element("input");
+    noteInput.type = "text";
+    noteInput.maxLength = 500;
+    noteInput.value = record.note || "";
+    note.append(noteInput);
+    card.append(note);
+    const actions = element("div", "button-row");
+    const detail = smallButton("Open details", "button-secondary");
+    detail.addEventListener("click", () => run(() => openDetail(record.id)));
+    actions.append(detail);
+    if (record.status === "Pending") {
+      const approve = smallButton("Approve", "button-success");
+      approve.addEventListener("click", () => run(async () => {
+        await rpc("apiSetPaymentStatus", { recordId: record.id, status: "Verified", note: noteInput.value });
+        showNotice("Payment verified. A unique check-in QR token was created.", "success");
+        await loadPayments();
+      }));
+      const reject = smallButton("Reject", "button-danger");
+      reject.addEventListener("click", () => run(async () => {
+        await rpc("apiSetPaymentStatus", { recordId: record.id, status: "Rejected", note: noteInput.value });
+        showNotice("Payment rejected.", "success");
+        await loadPayments();
+      }));
+      actions.append(approve, reject);
+    } else if (record.status === "Verified") {
+      const confirmation = smallButton("Send confirmation email", "button-secondary");
+      confirmation.addEventListener("click", () => run(async () => {
+        if (!window.confirm(`Send the payment confirmation template to this delegate?`)) return;
+        const result = await rpc("apiSendEmail", {
+          templateKey: "payment_confirmation",
+          recordIds: [record.id],
+        });
+        const detail = result.failed ? ` ${result.failureMessage} Records: ${result.failedRecordIds.join(", ")}.` : "";
+        showNotice(`Confirmation email sent: ${result.sent}. Failed: ${result.failed}.${detail}`, result.failed ? "error" : "success");
+        await loadEmailLog();
+      }));
+      actions.append(confirmation);
+    }
+    card.append(actions);
+    return card;
+  });
+  host.replaceChildren(...cards);
+  document.getElementById("payments-empty").hidden = records.length > 0;
+  if (!records.length) document.getElementById("payments-empty").textContent =
+    state.payments.length ? "No payment records match this search." : "No payment records yet.";
+}
+
+async function loadAllocations() {
+  const data = await rpc("apiGetAllocations");
+  state.committees = data.committees;
+  renderCommitteeCapacities(document.getElementById("allocation-capacities"), data.committees);
+  state.allocationRecords = data.registrations;
+  renderAllocations();
+}
+
+function renderAllocations() {
+  if (!state.allocationRecords) return;
+  const query = value("allocation-query").toLowerCase();
+  const payment = value("allocation-payment");
+  const records = state.allocationRecords.filter((record) => {
+    const matchesText = !query || `${record.fullName} ${record.id}`.toLowerCase().includes(query);
+    return matchesText && (!payment || record.paymentStatus === payment);
+  });
+  const host = document.getElementById("allocations-list");
+  host.replaceChildren(...records.map((record) => {
+    const card = element("article", "record-card");
+    const heading = element("div", "record-card-header");
+    const title = element("div");
+    title.append(element("h3", "", record.fullName), element("p", "", `${record.id} · Grade ${record.grade} · Preferred: ${record.preferredCommittee || "—"}`));
+    heading.append(title, statusBadge(record.paymentStatus));
+    const fields = element("div", "form-grid");
+    const committeeLabel = element("label", "", "Assigned committee");
+    const committee = element("select");
+    committee.add(new Option("Not allocated", ""));
+    state.committees.filter((item) => item.active).forEach((item) => committee.add(new Option(item.name, item.name)));
+    committee.value = record.allocationCommittee || "";
+    committeeLabel.append(committee);
+    const portfolioLabel = element("label", "", "Country / portfolio");
+    const portfolio = element("input");
+    portfolio.maxLength = 100;
+    portfolio.value = record.countryPortfolio || "";
+    portfolioLabel.append(portfolio);
+    fields.append(committeeLabel, portfolioLabel);
+    const actions = element("div", "button-row");
+    const save = smallButton("Save allocation", "button-primary");
+    save.addEventListener("click", () => run(async () => {
+      const result = await rpc("apiAssignCommittee", {
+        recordId: record.id,
+        committee: committee.value,
+        countryPortfolio: portfolio.value,
+      });
+      if (result.warning) showNotice(result.warning, "error");
+      else showNotice("Allocation saved.", "success");
+      await loadAllocations();
+    }));
+    actions.append(save);
+    card.append(heading, fields, actions);
+    return card;
+  }));
+  document.getElementById("allocations-empty").hidden = records.length > 0;
+}
+
+async function loadEmails() {
+  state.templates = await rpc("apiGetEmailTemplates");
+  const active = state.templates.filter((template) => template.active);
+  fillTemplateSelect(document.getElementById("email-template"), active, "Choose a template");
+  await loadCommitteeOptions();
+  await loadEmailLog();
+}
+
+async function previewEmail() {
+  const recordId = value("email-record-id").trim();
+  if (!recordId) throw new Error("Enter one delegate's record ID to preview this template.");
+  const result = await rpc("apiPreviewEmail", {
+    templateKey: value("email-template"),
+    recordId,
+  });
+  document.getElementById("email-preview-to").textContent = result.recipientName;
+  document.getElementById("email-preview-subject").textContent = result.subject;
+  document.getElementById("email-preview-body").textContent = result.body;
+}
+
+async function sendEmail() {
+  const recordId = value("email-record-id").trim();
+  const payload = {
+    templateKey: value("email-template"),
+    filters: {
+      grade: value("email-grade"),
+      committee: value("email-committee"),
+      paymentStatus: value("email-payment"),
+      allocated: value("email-allocated"),
+      previousMUN: value("email-experience"),
+    },
+  };
+  if (recordId) payload.recordIds = [recordId];
+  else if (!window.confirm("Send this template to every registration matching the selected filters?")) return;
+  const result = await rpc("apiSendEmail", payload);
+  const detail = result.failed ? ` ${result.failureMessage} Records: ${result.failedRecordIds.join(", ")}.` : "";
+  showNotice(`Email complete. Sent: ${result.sent}; failed: ${result.failed}; skipped: ${result.skipped}.${detail}`, result.failed ? "error" : "success");
+  await loadEmailLog();
+}
+
+async function loadEmailLog() {
+  const data = await rpc("apiGetEmailLog");
+  const host = document.getElementById("email-log-list");
+  renderActivity(host, data.map((item) => ({
+    timestamp: item.timestamp,
+    action: `${item.templateKey} · ${item.status}`,
+    targetId: item.recordId,
+  })));
+}
+
+async function downloadExport(type) {
+  const result = await rpc("apiExportCsv", type);
+  const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = element("a");
+  anchor.href = url;
+  anchor.download = result.fileName;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showNotice("CSV downloaded. Keep it in an approved location.", "success");
+}
+
+async function loadAdmins() {
+  const admins = await rpc("apiGetAdmins");
+  const host = document.getElementById("admins-list");
+  host.replaceChildren(...admins.map((admin) => {
+    const card = element("article", "record-card");
+    const heading = element("div", "record-card-header");
+    const title = element("div");
+    title.append(element("h3", "", admin.name), element("p", "", admin.email));
+    heading.append(title, statusBadge(admin.active ? "Active" : "Inactive"));
+    const meta = element("div", "record-meta");
+    meta.append(element("span", "", `Role: ${admin.role}`), element("span", "", admin.rowId));
+    const actions = element("div", "button-row");
+    const edit = smallButton("Edit", "button-secondary");
+    edit.addEventListener("click", () => {
+      document.getElementById("admin-email").value = admin.email;
+      document.getElementById("admin-name").value = admin.name;
+      document.getElementById("admin-role").value = admin.role;
+      document.getElementById("admin-active").checked = admin.active;
+      document.getElementById("admin-email").focus();
+    });
+    actions.append(edit);
+    if (admin.active) {
+      const deactivate = smallButton("Deactivate", "button-danger");
+      deactivate.addEventListener("click", () => run(async () => {
+        if (!window.confirm(`Deactivate ${admin.email}?`)) return;
+        await rpc("apiDeactivateAdmin", admin.email);
+        showNotice("Admin access deactivated.", "success");
+        await loadAdmins();
+      }));
+      actions.append(deactivate);
+    }
+    card.append(heading, meta, actions);
+    return card;
+  }));
+}
+
+async function saveAdmin() {
+  await rpc("apiSaveAdmin", {
+    email: value("admin-email"),
+    name: value("admin-name"),
+    role: value("admin-role"),
+    active: document.getElementById("admin-active").checked,
+  });
+  document.getElementById("admin-form").reset();
+  document.getElementById("admin-active").checked = true;
+  showNotice("Admin saved.", "success");
+  await loadAdmins();
+}
+
+async function loadAudit() {
+  const data = await rpc("apiGetAuditLog");
+  const host = document.getElementById("audit-list");
+  renderActivity(host, data.map((item) => ({
+    timestamp: item.timestamp,
+    action: `${item.action} · ${item.adminEmail}`,
+    targetId: `${item.targetId}${item.details ? ` · ${item.details}` : ""}`,
+  })));
+}
+
+async function loadSettings() {
+  const data = await rpc("apiGetSettings");
+  state.committees = data.committees;
+  state.templates = data.templates;
+  document.getElementById("setting-dates").value = data.conferenceDates;
+  document.getElementById("setting-venue").value = data.venue;
+  document.getElementById("setting-open").checked = data.registrationOpen;
+  fillCommitteeSelect(document.getElementById("capacity-committee"), data.committees, "Choose a committee");
+  renderCommitteeCapacities(document.getElementById("settings-capacities"), data.committees);
+  fillTemplateSelect(document.getElementById("template-edit-select"), data.templates, "Choose a template");
+  loadTemplateEditor();
+}
+
+async function saveSettings() {
+  await rpc("apiUpdateSettings", {
+    conferenceDates: value("setting-dates"),
+    venue: value("setting-venue"),
+    registrationOpen: document.getElementById("setting-open").checked,
+  });
+  showNotice("Conference settings saved and the Google Form status updated.", "success");
+}
+
+async function importFormResponses() {
+  const result = await rpc("apiImportFormResponses");
+  showNotice(`Imported ${result.imported} new responses. Skipped invalid: ${result.skippedInvalid}.`, result.skippedInvalid ? "error" : "success");
+}
+
+async function saveCapacity() {
+  await rpc("apiSetCommitteeCapacity", {
+    committee: value("capacity-committee"),
+    capacity: value("capacity-value"),
+  });
+  showNotice("Committee capacity saved.", "success");
+  await loadSettings();
+}
+
+function loadTemplateEditor() {
+  const template = state.templates.find((item) => item.key === value("template-edit-select"));
+  document.getElementById("template-subject").value = template ? template.subject : "";
+  document.getElementById("template-body").value = template ? template.body : "";
+  document.getElementById("template-active").checked = Boolean(template && template.active);
+}
+
+async function saveTemplate() {
+  const key = value("template-edit-select");
+  if (!key) throw new Error("Select a template.");
+  await rpc("apiSaveEmailTemplate", {
+    key,
+    subject: value("template-subject"),
+    body: value("template-body"),
+    active: document.getElementById("template-active").checked,
+  });
+  showNotice("Email template saved.", "success");
+  await loadSettings();
+}
+
+async function loadSiteContentEditor() {
+  const content = await rpc("apiGetSiteContent");
+  document.getElementById("sitecontent-json").value = JSON.stringify(content, null, 2);
+}
+
+async function saveSiteContent() {
+  let content;
+  try {
+    content = JSON.parse(value("sitecontent-json"));
+  } catch (error) {
+    throw new Error("Enter valid JSON before publishing.");
+  }
+  const result = await rpc("apiSaveSiteContent", { content });
+  if (result.warning) {
+    showNotice(`${result.warning} Commit: ${result.commitSha}`, "error");
+  } else {
+    showNotice(`Website content published. GitHub commit: ${result.commitSha}`, "success");
+  }
+}
+
+function downloadSiteContent() {
+  const json = value("sitecontent-json");
+  JSON.parse(json);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = element("a");
+  anchor.href = url;
+  anchor.download = "site-content.json";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showNotice("Site content backup downloaded.", "success");
+}
+
+async function openDetail(recordId) {
+  const detail = await rpc("apiGetRegistration", recordId);
+  state.currentDetail = detail;
+  document.getElementById("detail-title").textContent = detail.fullName;
+  document.getElementById("detail-record-id").textContent = detail.id;
+  renderDetail(detail);
+  const dialog = document.getElementById("detail-dialog");
+  if (!dialog.open) dialog.showModal();
+  document.getElementById("detail-close").focus();
+}
+
+function renderDetail(detail, revealed) {
+  const host = document.getElementById("detail-content");
+  const grid = element("div", "detail-grid");
+  [
+    ["Grade", detail.grade],
+    ["Section", detail.section],
+    ["Submitted", detail.submittedAt],
+    ["School email", detail.schoolEmail],
+    ["Student ID", revealed ? revealed.studentId : detail.studentId],
+    ["Contact number", revealed ? revealed.contactNumber : detail.contactNumber],
+    ["Preferred committee", detail.preferredCommittee],
+    ["Previous MUN experience", detail.previousMUN],
+    ["Payment", detail.paymentStatus],
+    ["Payment reference", detail.paymentReference],
+    ["Payment note", detail.paymentNote],
+    ["Allocated committee", detail.allocationCommittee],
+    ["Country / portfolio", detail.countryPortfolio],
+    ["Day 1", detail.attendance.day1],
+    ["Day 2", detail.attendance.day2],
+    ["Day 3", detail.attendance.day3],
+  ].forEach(([label, content]) => grid.append(detailItem(label, content || "—")));
+  const section = element("section", "detail-form");
+  section.append(element("h3", "", "Registration details"));
+  const form = element("form", "form-grid");
+  const fields = [
+    ["fullName", "Full name", detail.fullName, "text"],
+    ["grade", "Grade", detail.grade, "number"],
+    ["section", "Section", detail.section, "text"],
+    ["schoolEmail", "School email", detail.schoolEmail, "email"],
+    ["preferredCommittee", "Preferred committee", detail.preferredCommittee, "text"],
+    ["previousMUN", "Previous MUN experience", detail.previousMUN, "text"],
+  ];
+  const inputs = {};
+  fields.forEach(([key, labelText, current, type]) => {
+    const label = element("label", "", labelText);
+    const input = element("input");
+    input.type = type;
+    input.value = current || "";
+    if (type === "number") {
+      input.min = "8";
+      input.max = "12";
+    }
+    inputs[key] = input;
+    label.append(input);
+    form.append(label);
+  });
+  const idLabel = element("label", "", "Student ID (masked)");
+  const idInput = element("input");
+  idInput.type = "text";
+  idInput.value = revealed ? revealed.studentId : "";
+  idInput.placeholder = revealed ? "" : "Reveal to edit";
+  idInput.disabled = !revealed;
+  idLabel.append(idInput);
+  const phoneLabel = element("label", "", "Contact number (masked)");
+  const phoneInput = element("input");
+  phoneInput.type = "tel";
+  phoneInput.value = revealed ? revealed.contactNumber : "";
+  phoneInput.placeholder = revealed ? "" : "Reveal to edit";
+  phoneInput.disabled = !revealed;
+  phoneLabel.append(phoneInput);
+  form.append(idLabel, phoneLabel);
+  const save = smallButton("Save registration changes", "button-primary");
+  save.type = "submit";
+  form.append(save);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    run(async () => {
+      const payload = { recordId: detail.id };
+      fields.forEach(([key]) => { payload[key] = inputs[key].value; });
+      if (revealed) {
+        payload.studentId = idInput.value;
+        payload.contactNumber = phoneInput.value;
+      }
+      await rpc("apiUpdateRegistration", payload);
+      showNotice("Registration updated.", "success");
+      await openDetail(detail.id);
+      if (state.activeView === "registrations") await loadRegistrations();
+    });
+  });
+  const reveal = smallButton(revealed ? "Sensitive fields revealed" : "Reveal student ID and phone", "button-secondary");
+  reveal.disabled = Boolean(revealed);
+  reveal.addEventListener("click", () => run(async () => {
+    const values = await rpc("apiRevealSensitive", detail.id);
+    renderDetail(detail, values);
+    const activeDialog = document.getElementById("detail-dialog");
+    activeDialog.querySelector("button:not(:disabled)")?.focus();
+  }));
+  section.append(form, reveal);
+  const paymentSection = element("section", "detail-form");
+  paymentSection.append(element("h3", "", "Payment review"));
+  if (detail.screenshotUrl) {
+    const link = element("a", "external-link", "Open payment screenshot");
+    link.href = detail.screenshotUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    paymentSection.append(link);
+  } else {
+    paymentSection.append(element("p", "muted", "No valid screenshot link on file."));
+  }
+  const allocationSection = element("section", "detail-form");
+  allocationSection.append(element("h3", "", "Check-in QR"));
+  if (detail.qrToken) {
+    const qrWrap = element("div", "qr-wrap");
+    const canvas = element("canvas");
+    canvas.width = 37 * 8;
+    canvas.height = 37 * 8;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `Private check-in QR code for ${detail.fullName}`);
+    try {
+      drawQr(canvas, detail.qrToken);
+      const info = element("p", "", "This QR contains an unguessable check-in token, not a student ID. Keep it private and share it only with this delegate.");
+      const download = smallButton("Save QR image", "button-secondary");
+      download.addEventListener("click", () => {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const link = element("a");
+          link.href = url;
+          link.download = `gismun-${detail.id}-qr.png`;
+          link.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+      qrWrap.append(canvas, info, download);
+    } catch (error) {
+      qrWrap.append(element("p", "muted", "Could not render the QR image. Use the registration desk's manual search instead."));
+    }
+    allocationSection.append(qrWrap);
+  } else {
+    allocationSection.append(element("p", "muted", "A QR is created automatically after payment is verified."));
+  }
+  host.replaceChildren(grid, section, paymentSection, allocationSection);
+}
+
+function closeDetail() {
+  const dialog = document.getElementById("detail-dialog");
+  if (dialog.open) dialog.close();
+}
+
+function debounceDeskSearch() {
+  clearTimeout(state.deskSearchTimer);
+  state.deskSearchTimer = setTimeout(() => run(searchDesk), 250);
+}
+
+async function searchDesk() {
+  const query = value("desk-query").trim();
+  const results = query.length >= 2 ? await rpc("apiDeskSearch", query) : [];
+  const host = document.getElementById("desk-results");
+  host.replaceChildren(...results.map((record) => {
+    const card = element("article", "record-card");
+    const heading = element("div", "record-card-header");
+    const title = element("div");
+    title.append(element("h3", "", record.fullName), element("p", "", `${record.id} · Grade ${record.grade}${record.section ? ` · ${record.section}` : ""}${record.committee ? ` · ${record.committee}` : ""}`));
+    heading.append(title);
+    card.append(heading);
+    const selectedDay = Number(value("checkin-day"));
+    const checkinTime = record[`day${selectedDay}`];
+    if (checkinTime) card.append(element("p", "muted", `Already checked in: ${checkinTime}`));
+    const checkin = smallButton(checkinTime ? "Check-in again (shows original)" : `Check in · Day ${selectedDay}`, checkinTime ? "button-secondary" : "button-primary");
+    checkin.addEventListener("click", () => run(async () => {
+      const result = await rpc("apiManualCheckIn", { recordId: record.id, day: selectedDay });
+      showCheckInResult(result);
+      await searchDesk();
+    }));
+    const actions = element("div", "button-row");
+    actions.append(checkin);
+    card.append(actions);
+    return card;
+  }));
+  document.getElementById("desk-empty").hidden = !query || results.length > 0;
+}
+
+async function startScanner() {
+  if (!("BarcodeDetector" in window)) {
+    document.getElementById("scanner-support").textContent =
+      "This browser does not support QR camera detection. Use the manual search below.";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("Camera access is not available in this browser. Use manual search.");
+  }
+  state.scannerDetector = new BarcodeDetector({ formats: ["qr_code"] });
+  state.scannerStream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: "environment" } },
+    audio: false,
+  });
+  const video = document.getElementById("scanner-video");
+  video.srcObject = state.scannerStream;
+  await video.play();
+  document.getElementById("scanner-start").disabled = true;
+  document.getElementById("scanner-stop").disabled = false;
+  document.getElementById("scanner-support").textContent = "Hold one delegate QR code in view.";
+  scanFrame();
+}
+
+async function scanFrame() {
+  if (!state.scannerStream || state.scanBusy) return;
+  try {
+    const video = document.getElementById("scanner-video");
+    const results = await state.scannerDetector.detect(video);
+    const token = results[0] && results[0].rawValue;
+    if (token && token !== state.lastScanned) {
+      state.scanBusy = true;
+      state.lastScanned = token;
+      const result = await rpc("apiCheckInByToken", {
+        token,
+        day: Number(value("checkin-day")),
+      });
+      showCheckInResult(result);
+      setTimeout(() => { state.lastScanned = ""; }, 2500);
+      state.scanBusy = false;
+    }
+  } catch (error) {
+    state.scanBusy = false;
+    if (/session expired|access denied/i.test(String(error.message))) {
+      await lockDashboard(error.message);
+      return;
+    }
+    showNotice(error.message || "Could not read the QR code.", "error");
+  }
+  if (state.scannerStream) state.scanTimer = setTimeout(scanFrame, 250);
+}
+
+function stopScanner() {
+  if (state.scanTimer) clearTimeout(state.scanTimer);
+  state.scanTimer = null;
+  if (state.scannerStream) state.scannerStream.getTracks().forEach((track) => track.stop());
+  state.scannerStream = null;
+  const video = document.getElementById("scanner-video");
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+  }
+  const start = document.getElementById("scanner-start");
+  const stop = document.getElementById("scanner-stop");
+  if (start) start.disabled = false;
+  if (stop) stop.disabled = true;
+}
+
+function showCheckInResult(result) {
+  const box = document.getElementById("checkin-result");
+  const duplicate = result.status === "duplicate";
+  box.dataset.kind = duplicate ? "error" : "success";
+  box.replaceChildren(
+    element("strong", "", duplicate ? "Already checked in" : "Check-in recorded"),
+    element("div", "", result.delegate.fullName),
+    element("div", "subtle", `Grade ${result.delegate.grade}${result.delegate.committee ? ` · ${result.delegate.committee}` : ""}`),
+    element("div", "subtle", duplicate ? `First check-in: ${result.firstCheckInAt}` : result.firstCheckInAt),
+  );
+  box.hidden = false;
+}
+
+function renderCommitteeCapacities(host, committees) {
+  host.replaceChildren(...committees.map((item) => {
+    const card = element("div", "capacity-card");
+    card.append(
+      element("strong", "", item.name),
+      element("span", "", item.capacity == null ? "Capacity: [PLACEHOLDER]" : `Capacity: ${item.capacity}`),
+      element("span", "", item.active ? "Active" : "Inactive"),
+    );
+    return card;
+  }));
+}
+
+function fillCommitteeSelect(select, committees, emptyLabel) {
+  select.replaceChildren(new Option(emptyLabel, ""));
+  committees.forEach((item) => select.add(new Option(item.name, item.name)));
+}
+
+function fillTemplateSelect(select, templates, emptyLabel) {
+  select.replaceChildren(new Option(emptyLabel, ""));
+  templates.forEach((item) => select.add(new Option(item.key, item.key)));
+}
+
+function renderActivity(host, items) {
+  if (!items.length) {
+    host.replaceChildren(element("p", "muted", "No activity recorded yet."));
+    return;
+  }
+  host.replaceChildren(...items.map((item) => {
+    const row = element("div", "activity-row");
+    row.append(
+      element("span", "subtle", item.timestamp || "—"),
+      element("strong", "", item.action || "—"),
+      element("span", "subtle", item.targetId || "—"),
+    );
+    return row;
+  }));
+}
+
+function detailItem(label, content) {
+  const item = element("div", "detail-item");
+  item.append(element("span", "", label), element("strong", "", String(content)));
+  return item;
+}
+
+function tableCell(label, text) {
+  const cell = element("td", "", text);
+  cell.dataset.label = label;
+  return cell;
+}
+
+function statusBadge(status) {
+  const normalized = String(status || "Unknown").toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return element("span", `status status-${normalized}`, status || "Unknown");
+}
+
+function smallButton(label, className) {
+  const button = element("button", `button button-small ${className}`, label);
+  button.type = "button";
+  return button;
+}
+
+function element(tagName, className, content) {
+  const node = document.createElement(tagName);
+  if (className) node.className = className;
+  if (content !== undefined && content !== null) node.textContent = String(content);
+  return node;
+}
+
+function value(id) {
+  return document.getElementById(id).value;
+}
+
+function enterToSearch(event) {
+  if (event.key === "Enter") run(loadRegistrations);
+}
+
+function showNotice(message, kind) {
+  const notice = document.getElementById("notice");
+  notice.textContent = message;
+  notice.dataset.kind = kind || "info";
+  notice.hidden = false;
+  clearTimeout(state.noticeTimer);
+  state.noticeTimer = setTimeout(() => { notice.hidden = true; }, 7000);
+}
+
+function clearNotice() {
+  const notice = document.getElementById("notice");
+  notice.hidden = true;
+  notice.textContent = "";
+}
+
+function resetIdleTimer() {
+  if (!state.profile || state.locked) return;
+  clearTimeout(state.idleTimer);
+  state.idleTimer = setTimeout(() => lockDashboard("Your dashboard session ended after 30 minutes of inactivity."), 30 * 60 * 1000);
+}
+
+async function lockDashboard(message) {
+  if (state.locked) return;
+  state.locked = true;
+  stopScanner();
+  closeDetail();
+  clearTimeout(state.idleTimer);
+  const wasAuthenticated = Boolean(state.profile);
+  state.profile = null;
+  state.registrations = [];
+  state.payments = [];
+  state.allocationRecords = [];
+  state.committees = [];
+  state.templates = [];
+  state.currentDetail = null;
+  state.scannerDetector = null;
+  state.scanBusy = false;
+  state.lastScanned = "";
+  document.getElementById("detail-content").replaceChildren();
+  document.getElementById("profile-email").textContent = "";
+  document.getElementById("profile-role").textContent = "";
+  document.getElementById("app").hidden = true;
+  document.getElementById("app").replaceChildren();
+  document.getElementById("locked-message").textContent = message;
+  document.getElementById("locked").hidden = false;
+  if (wasAuthenticated) {
+    try {
+      await rpc("apiLogout");
+    } catch (error) {
+      console.warn("Dashboard lock could not reach the server:", error.message);
+    }
+  }
+}
+
+function showLockedScreen(message) {
+  document.getElementById("locked-message").textContent = message;
+  document.getElementById("locked").hidden = false;
+}
+
+function applySavedTheme() {
+  let theme = "light";
+  try { theme = localStorage.getItem("gis-admin-theme") || "light"; } catch (error) { /* Storage can be disabled. */ }
+  if (theme === "dark") document.body.dataset.theme = "dark";
+  updateThemeButton();
+}
+
+function toggleTheme() {
+  const dark = document.body.dataset.theme !== "dark";
+  if (dark) document.body.dataset.theme = "dark";
+  else delete document.body.dataset.theme;
+  try { localStorage.setItem("gis-admin-theme", dark ? "dark" : "light"); } catch (error) { /* Theme still works for this page. */ }
+  updateThemeButton();
+}
+
+function updateThemeButton() {
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+  const dark = document.body.dataset.theme === "dark";
+  button.textContent = dark ? "Light mode" : "Dark mode";
+  button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+
+function drawQr(canvas, token) {
+  const matrix = makeQrMatrix(token);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas is unavailable.");
+  const size = matrix.length;
+  const quiet = 4;
+  const scale = Math.floor(canvas.width / (size + quiet * 2));
+  const offset = Math.floor((canvas.width - scale * (size + quiet * 2)) / 2);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#111827";
+  matrix.forEach((row, y) => row.forEach((dark, x) => {
+    if (dark) context.fillRect(offset + (x + quiet) * scale, offset + (y + quiet) * scale, scale, scale);
+  }));
+}
+
+function makeQrMatrix(text) {
+  const data = qrDataCodewords(text);
+  const codewords = data.concat(qrErrorCodewords(data, 15));
+  const size = 29;
+  const modules = Array.from({ length: size }, () => Array(size).fill(false));
+  const functions = Array.from({ length: size }, () => Array(size).fill(false));
+  const setFunction = (x, y, value) => {
+    if (x >= 0 && x < size && y >= 0 && y < size) {
+      modules[y][x] = Boolean(value);
+      functions[y][x] = true;
+    }
+  };
+  const finder = (left, top) => {
+    for (let dy = -1; dy <= 7; dy += 1) {
+      for (let dx = -1; dx <= 7; dx += 1) {
+        const x = left + dx;
+        const y = top + dy;
+        const inFinder = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
+        const dark = inFinder &&
+          (dx === 0 || dx === 6 || dy === 0 || dy === 6 ||
+           (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4));
+        setFunction(x, y, dark);
+      }
+    }
+  };
+  finder(0, 0);
+  finder(size - 7, 0);
+  finder(0, size - 7);
+  for (let i = 0; i < size; i += 1) {
+    if (!functions[6][i]) setFunction(i, 6, i % 2 === 0);
+    if (!functions[i][6]) setFunction(6, i, i % 2 === 0);
+  }
+  for (let dy = -2; dy <= 2; dy += 1) {
+    for (let dx = -2; dx <= 2; dx += 1) {
+      setFunction(22 + dx, 22 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+  }
+  drawFormatBits(setFunction, size, 0);
+
+  let bitIndex = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    const upward = ((right + 1) & 2) === 0;
+    for (let vertical = 0; vertical < size; vertical += 1) {
+      const y = upward ? size - 1 - vertical : vertical;
+      for (let side = 0; side < 2; side += 1) {
+        const x = right - side;
+        if (functions[y][x]) continue;
+        const byte = codewords[Math.floor(bitIndex / 8)] || 0;
+        const bit = ((byte >>> (7 - (bitIndex % 8))) & 1) !== 0;
+        modules[y][x] = bit !== ((x + y) % 2 === 0);
+        bitIndex += 1;
+      }
+    }
+  }
+  return modules;
+}
+
+function drawFormatBits(setFunction, size, mask) {
+  const data = (1 << 3) | mask;
+  let remainder = data << 10;
+  while (qrBitLength(remainder) - qrBitLength(0x537) >= 0) {
+    remainder ^= 0x537 << (qrBitLength(remainder) - qrBitLength(0x537));
+  }
+  const bits = ((data << 10) | remainder) ^ 0x5412;
+  const get = (index) => ((bits >>> index) & 1) !== 0;
+  for (let i = 0; i <= 5; i += 1) setFunction(8, i, get(i));
+  setFunction(8, 7, get(6));
+  setFunction(8, 8, get(7));
+  setFunction(7, 8, get(8));
+  for (let i = 9; i < 15; i += 1) setFunction(14 - i, 8, get(i));
+  for (let i = 0; i < 8; i += 1) setFunction(size - 1 - i, 8, get(i));
+  for (let i = 8; i < 15; i += 1) setFunction(8, size - 15 + i, get(i));
+  setFunction(8, size - 8, true);
+}
+
+function qrBitLength(value) {
+  let length = 0;
+  while (value > 0) {
+    length += 1;
+    value >>>= 1;
+  }
+  return length;
+}
+
+function qrDataCodewords(text) {
+  const bytes = Array.from(String(text), (character) => character.charCodeAt(0));
+  if (bytes.length > 53) throw new Error("QR token is too long.");
+  const bits = [];
+  const append = (value, length) => {
+    for (let i = length - 1; i >= 0; i -= 1) bits.push((value >>> i) & 1);
+  };
+  append(0x4, 4);
+  append(bytes.length, 8);
+  bytes.forEach((byte) => append(byte, 8));
+  const capacityBits = 55 * 8;
+  for (let i = 0; i < Math.min(4, capacityBits - bits.length); i += 1) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const result = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    result.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
+  }
+  for (let pad = 0; result.length < 55; pad += 1) result.push(pad % 2 === 0 ? 0xec : 0x11);
+  return result;
+}
+
+function qrErrorCodewords(data, degree) {
+  let generator = [1];
+  for (let i = 0; i < degree; i += 1) {
+    const next = Array(generator.length + 1).fill(0);
+    generator.forEach((coefficient, index) => {
+      next[index] ^= coefficient;
+      next[index + 1] ^= qrMultiply(coefficient, qrPower(i));
+    });
+    generator = next;
+  }
+  const remainder = data.concat(Array(degree).fill(0));
+  for (let i = 0; i < data.length; i += 1) {
+    const factor = remainder[i];
+    if (factor) {
+      generator.forEach((coefficient, index) => {
+        remainder[i + index] ^= qrMultiply(coefficient, factor);
+      });
+    }
+  }
+  return remainder.slice(data.length);
+}
+
+function qrPower(exponent) {
+  let value = 1;
+  for (let i = 0; i < exponent; i += 1) value = qrMultiply(value, 2);
+  return value;
+}
+
+function qrMultiply(a, b) {
+  let product = 0;
+  for (let i = 7; i >= 0; i -= 1) {
+    product = (product << 1) ^ ((product >>> 7) * 0x11d);
+    product ^= ((b >>> i) & 1) * a;
+  }
+  return product;
+}
