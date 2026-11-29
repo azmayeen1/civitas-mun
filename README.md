@@ -14,6 +14,8 @@ Website for Glenridge International School Model United Nations in Shatakul.
 The site links to the official [GISMUN 2026 application form](https://docs.google.com/forms/d/e/1FAIpQLSdjZAJ1Atesb4ifEY-903GmnD1aWiOqV5-BR5kBVNXierEv7w/viewform).
 Dates, schedule, eligibility, and committee assignments should be updated when confirmed by the organizers.
 
+The GISMUN emblem and conference illustrations are original local SVG assets in `assets/`. Scroll reveals and decorative motion respect the visitor's reduced-motion preference.
+
 ## Preview locally
 
 Run `python3 -m http.server 8000` from this directory and open `http://localhost:8000`.

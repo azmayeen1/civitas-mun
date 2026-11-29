@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="About GISMUN 2026, hosted by Glenridge International School in Shatakul." />
     <title>About GISMUN 2026</title>
+    <link rel="icon" type="image/svg+xml" href="assets/gismun-mark.svg" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="GISMUN 2026 home"><span class="brand-mark" aria-hidden="true">G</span><span class="brand-name">GISMUN<span>2026</span></span></a>
+      <a class="brand" href="index.html" aria-label="GISMUN 2026 home"><img class="brand-symbol" src="assets/gismun-mark.svg" alt="" /><span class="brand-name">GISMUN<span>2026</span></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span></button>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
         <a href="about.html" aria-current="page">About</a><a href="committees.html">Committees</a><a href="schedule.html">Conference</a><a href="faq.html">FAQ</a><a href="apply.html">Apply</a>
@@ -20,6 +21,7 @@
     </header>
     <main id="main">
       <section class="page-hero">
+        <div class="page-hero-art" aria-hidden="true"><img src="assets/globe-diplomacy.svg" alt="" /></div>
         <div class="section-wrap">
           <div class="section-label section-label-light"><span>01</span> ABOUT THE CONFERENCE</div>
           <h1>Meet <em>GISMUN.</em></h1>
@@ -35,6 +37,10 @@
             <p>At a Model United Nations conference, delegates represent perspectives, research topics, deliver speeches, negotiate with others, and work toward resolutions. It is an opportunity to practice thoughtful debate while learning to listen and lead.</p>
           </div>
         </div>
+        <figure class="story-visual" data-reveal>
+          <img src="assets/conference-hall.svg" alt="Illustration of delegates gathered in a diplomatic conference room" />
+          <figcaption>Different perspectives, brought together in one room.</figcaption>
+        </figure>
         <div class="detail-grid">
           <article class="detail-card"><span>THE HOST</span><h3>Glenridge International School</h3><p>GISMUN 2026 is hosted by Glenridge International School in Shatakul.</p></article>
           <article class="detail-card"><span>THE EXPERIENCE</span><h3>Learn by doing</h3><p>Research, public speaking, negotiation, teamwork, and problem-solving come together in committee.</p></article>
@@ -57,7 +63,7 @@
       </section>
     </main>
     <footer class="site-footer">
-      <a class="brand brand-footer" href="index.html"><span class="brand-mark" aria-hidden="true">G</span><span class="brand-name">GISMUN<span>2026</span></span></a><p>Glenridge International School · Shatakul</p><a class="back-top" href="#main">BACK TO TOP <span aria-hidden="true">↑</span></a>
+      <a class="brand brand-footer" href="index.html"><img class="brand-symbol" src="assets/gismun-mark.svg" alt="" /><span class="brand-name">GISMUN<span>2026</span></span></a><p>Glenridge International School · Shatakul</p><a class="back-top" href="#main">BACK TO TOP <span aria-hidden="true">↑</span></a>
       <div class="footer-bottom"><span>© <span id="year"></span> GISMUN 2026</span><a href="committees.html">COMMITTEES ↗</a><a href="faq.html">FAQ ↗</a></div>
     </footer>
   </body>

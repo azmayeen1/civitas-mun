@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" fill="none">
+  <rect x="1" y="1" width="758" height="338" rx="5" fill="#22352D" stroke="#D7ED8A" stroke-opacity=".3"/>
+  <path d="M38 72h684M38 251h684" stroke="#D7ED8A" stroke-opacity=".2"/>
+  <path d="M115 73v177M645 73v177" stroke="#D7ED8A" stroke-opacity=".16"/>
+  <circle cx="380" cy="103" r="40" stroke="#D7ED8A" stroke-width="2"/>
+  <ellipse cx="380" cy="103" rx="16" ry="40" stroke="#D7ED8A" stroke-width="1.4"/>
+  <path d="M341 103h78M352 85h56M352 121h56" stroke="#D7ED8A" stroke-width="1.4"/>
+  <path d="m380 44 4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9Z" fill="#E17953"/>
+  <path d="M89 220c0-23 19-42 42-42s42 19 42 42v22H89v-22Zm160 0c0-23 19-42 42-42s42 19 42 42v22h-84v-22Zm160 0c0-23 19-42 42-42s42 19 42 42v22h-84v-22Zm160 0c0-23 19-42 42-42s42 19 42 42v22h-84v-22Z" fill="#D7ED8A"/>
+  <circle cx="131" cy="160" r="22" fill="#E17953"/><circle cx="291" cy="160" r="22" fill="#A9C987"/>
+  <circle cx="451" cy="160" r="22" fill="#E17953"/><circle cx="611" cy="160" r="22" fill="#A9C987"/>
+  <path d="M115 244v17m160-17v17m160-17v17m160-17v17M63 270h634" stroke="#D7ED8A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M212 290h336" stroke="#D7ED8A" stroke-opacity=".38" stroke-width="2"/>
+  <text x="380" y="318" text-anchor="middle" fill="#D7ED8A" font-family="monospace" font-size="10" letter-spacing="3">DIPLOMACY IN SESSION</text>
+</svg>

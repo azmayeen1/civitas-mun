@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="GISMUN 2026 — Glenridge International School Model United Nations in Shatakul." />
     <title>GISMUN 2026 — Glenridge International School</title>
+    <link rel="icon" type="image/svg+xml" href="assets/gismun-mark.svg" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
@@ -12,7 +13,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="GISMUN 2026 home">
-        <span class="brand-mark" aria-hidden="true">G</span>
+        <img class="brand-symbol" src="assets/gismun-mark.svg" alt="" />
         <span class="brand-name">GISMUN<span>2026</span></span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
@@ -43,12 +44,11 @@
             <a class="text-link" href="apply.html">How to apply <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="hero-aside" aria-hidden="true">
-          <span class="orbit orbit-one"></span>
-          <span class="orbit orbit-two"></span>
-          <span class="orbit orbit-three"></span>
-          <span class="orbit-center">G<span>✳</span></span>
-          <p class="orbit-caption">Different perspectives.<br />One shared future.</p>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-art-orbit hero-art-orbit-one"></span>
+          <span class="hero-art-orbit hero-art-orbit-two"></span>
+          <img src="assets/globe-diplomacy.svg" alt="" />
+          <span class="hero-art-label">ONE WORLD<br />MANY VOICES <b>✳</b></span>
         </div>
         <div class="hero-bottom">
           <span>Glenridge International School Model United Nations</span>
@@ -56,9 +56,15 @@
         </div>
       </section>
 
+      <section class="quick-facts" aria-label="Conference highlights">
+        <div><span class="fact-icon">◎</span><p><strong>GISMUN 2026</strong><br />Model United Nations</p></div>
+        <div><span class="fact-icon">⌖</span><p><strong>Glenridge International School</strong><br />Shatakul</p></div>
+        <div><span class="fact-icon">✳</span><p><strong>Research · Debate · Diplomacy</strong><br />Your voice belongs in the room</p></div>
+      </section>
+
       <section class="intro section-wrap" id="welcome">
         <div class="section-label"><span>01</span> WELCOME TO GISMUN 2026</div>
-        <div class="intro-layout">
+        <div class="intro-layout" data-reveal>
           <h2>Big questions.<br /><span>Brave ideas.</span></h2>
           <div class="intro-copy">
             <p class="lead">
@@ -73,7 +79,7 @@
             <a class="inline-link" href="about.html">Learn about GISMUN <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="values-row">
+        <div class="values-row" data-reveal>
           <article class="value-card">
             <span class="value-number">01 / LISTEN</span>
             <h3>Lead with curiosity.</h3>
@@ -96,20 +102,36 @@
         <div class="section-wrap">
           <div class="section-label"><span>02</span> EXPLORE THE CONFERENCE</div>
           <div class="portal-grid">
-            <a class="portal-card" href="committees.html">
+            <a class="portal-card" href="committees.html" data-reveal>
               <span class="portal-number">01</span><span class="portal-arrow" aria-hidden="true">↗</span>
+              <img class="portal-art" src="assets/delegate-conversation.svg" alt="" />
               <h2>Committees</h2><p>Learn how debate, diplomacy, and resolutions come together.</p>
             </a>
-            <a class="portal-card" href="schedule.html">
+            <a class="portal-card" href="schedule.html" data-reveal>
               <span class="portal-number">02</span><span class="portal-arrow" aria-hidden="true">↗</span>
+              <img class="portal-art" src="assets/committee-globe.svg" alt="" />
               <h2>Conference</h2><p>Find event information and an overview of the conference flow.</p>
             </a>
-            <a class="portal-card" href="faq.html">
+            <a class="portal-card" href="faq.html" data-reveal>
               <span class="portal-number">03</span><span class="portal-arrow" aria-hidden="true">↗</span>
+              <img class="portal-art" src="assets/delegate-guide.svg" alt="" />
               <h2>First time at MUN?</h2><p>Get answers to common questions before you apply.</p>
             </a>
           </div>
         </div>
+      </section>
+
+      <section class="delegate-journey section-wrap">
+        <div class="journey-copy" data-reveal>
+          <div class="section-label"><span>03</span> YOUR DELEGATE JOURNEY</div>
+          <h2>Come curious.<br /><em>Leave changed.</em></h2>
+          <p>Every great resolution starts with a question. Bring your point of view, listen to others, and help move the conversation forward.</p>
+          <a class="button button-dark" href="committees.html">Explore the committee experience <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="journey-art" data-reveal>
+          <img src="assets/conference-hall.svg" alt="Illustration of delegates gathered for a conference session" />
+          <figcaption>Ideas meet. Perspectives shift. Solutions take shape.</figcaption>
+        </figure>
       </section>
 
       <section class="registration" id="apply">
@@ -126,7 +148,7 @@
 
     <footer class="site-footer">
       <a class="brand brand-footer" href="index.html" aria-label="GISMUN 2026 home">
-        <span class="brand-mark" aria-hidden="true">G</span>
+        <img class="brand-symbol" src="assets/gismun-mark.svg" alt="" />
         <span class="brand-name">GISMUN<span>2026</span></span>
       </a>
       <p>Glenridge International School · Shatakul</p>
