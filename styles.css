@@ -1208,3 +1208,500 @@ h2 em {
     transition-duration: 0.01ms !important;
   }
 }
+
+.primary-nav a[aria-current="page"]:not(.nav-cta) {
+  color: var(--orange);
+}
+
+.page-hero {
+  overflow: hidden;
+  padding: 92px 0 98px;
+  background: var(--green);
+  color: white;
+}
+
+.page-hero .section-wrap {
+  position: relative;
+}
+
+.page-hero .section-wrap::after {
+  position: absolute;
+  top: -105px;
+  right: 4%;
+  width: 290px;
+  height: 290px;
+  border: 1px solid rgba(215, 237, 138, 0.22);
+  border-radius: 50%;
+  box-shadow: 0 0 0 42px rgba(215, 237, 138, 0.035), 0 0 0 84px rgba(215, 237, 138, 0.035);
+  content: "";
+  pointer-events: none;
+}
+
+.page-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin: 40px 0 16px;
+  font-size: clamp(62px, 8vw, 104px);
+}
+
+.page-hero > .section-wrap > p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #d2d7cd;
+  font-size: 13px;
+}
+
+.page-content {
+  padding-top: 100px;
+  padding-bottom: 110px;
+}
+
+.content-intro {
+  display: grid;
+  grid-template-columns: 1fr 0.86fr;
+  gap: 10%;
+  align-items: end;
+  margin-bottom: 72px;
+}
+
+.eyebrow-dark {
+  grid-column: 1 / -1;
+  margin: 0 0 -35px;
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+}
+
+.content-intro h2,
+.faq-page-intro h2,
+.apply-panel h2,
+.apply-help h2,
+.subsection-title {
+  margin: 0;
+  font-size: clamp(43px, 5.5vw, 70px);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 1.05;
+}
+
+.content-intro h2 em,
+.faq-page-intro h2 em,
+.apply-panel h2 em {
+  color: var(--green);
+}
+
+.content-intro .intro-copy {
+  padding-top: 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #d5d8ce;
+  border-bottom: 1px solid #d5d8ce;
+}
+
+.detail-card {
+  padding: 25px 22px 26px 0;
+}
+
+.detail-card + .detail-card {
+  padding-left: 22px;
+  border-left: 1px solid #d5d8ce;
+}
+
+.detail-card > span,
+.schedule-facts article > span {
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.detail-card h3,
+.schedule-facts h3 {
+  margin: 20px 0 8px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.detail-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.notice-panel {
+  margin-top: 68px;
+  padding: 34px 38px;
+  background: var(--paper-dark);
+}
+
+.notice-panel h3 {
+  margin: 15px 0 9px;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.notice-panel p {
+  max-width: 650px;
+  margin-bottom: 12px;
+  color: #667068;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.process-list {
+  border-top: 1px solid #d5d8ce;
+}
+
+.process-list article {
+  display: grid;
+  grid-template-columns: 58px 1fr 24px;
+  gap: 20px;
+  align-items: center;
+  min-height: 104px;
+  border-bottom: 1px solid #d5d8ce;
+}
+
+.process-list article > span {
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.process-list h3 {
+  margin: 0 0 5px;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.process-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.process-list b {
+  color: var(--orange);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.schedule-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 72px;
+  border-top: 1px solid #d5d8ce;
+  border-bottom: 1px solid #d5d8ce;
+}
+
+.schedule-facts article {
+  padding: 22px 18px 24px 0;
+}
+
+.schedule-facts article + article {
+  padding-left: 18px;
+  border-left: 1px solid #d5d8ce;
+}
+
+.schedule-facts h3 {
+  margin: 14px 0 0;
+}
+
+.subsection-title {
+  font-size: clamp(30px, 4vw, 46px);
+}
+
+.content-note {
+  margin: 12px 0 25px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.schedule .timeline-item {
+  grid-template-columns: 16px 1fr auto;
+}
+
+.faq-page-intro {
+  display: grid;
+  grid-template-columns: 1fr 0.75fr;
+  gap: 10%;
+  align-items: end;
+  margin-bottom: 52px;
+}
+
+.faq-page-intro h2 {
+  font-size: clamp(46px, 5.7vw, 72px);
+}
+
+.faq-page-intro > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.faq-page-intro + .faq-list {
+  border-top-color: #d4d8cd;
+}
+
+.apply-panel {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(30px, 6vw, 64px);
+  background: var(--paper-dark);
+}
+
+.apply-panel h2 {
+  margin-top: 25px;
+}
+
+.apply-panel > p:not(.apply-note) {
+  max-width: 560px;
+  margin: 20px 0 25px;
+  color: #667068;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.button-dark {
+  background: var(--green);
+  color: white;
+}
+
+.button-dark span {
+  color: var(--lime);
+}
+
+.button-dark:hover {
+  background: var(--green-deep);
+}
+
+.apply-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.apply-help {
+  max-width: 780px;
+  margin: 55px auto 0;
+}
+
+.apply-help h2 {
+  font-family: var(--serif);
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.apply-help p {
+  max-width: 640px;
+  margin: 12px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.portal-section {
+  padding: 95px 0 105px;
+  background: var(--paper-dark);
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 38px;
+  background: #d5d8ce;
+  border: 1px solid #d5d8ce;
+}
+
+.portal-card {
+  position: relative;
+  min-height: 215px;
+  padding: 25px;
+  background: var(--paper-dark);
+  transition: background 160ms ease;
+}
+
+.portal-card:hover {
+  background: var(--paper);
+}
+
+.portal-number {
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.portal-arrow {
+  position: absolute;
+  top: 21px;
+  right: 23px;
+  color: var(--green);
+  font-size: 18px;
+}
+
+.portal-card h2 {
+  margin: 47px 0 8px;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.portal-card p {
+  max-width: 250px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .content-intro {
+    gap: 6%;
+  }
+}
+
+@media (max-width: 640px) {
+  .primary-nav {
+    max-height: calc(100svh - 70px);
+    overflow-y: auto;
+  }
+
+  .page-hero {
+    padding: 67px 0 73px;
+  }
+
+  .page-hero .section-wrap::after {
+    top: -65px;
+    right: -120px;
+    width: 220px;
+    height: 220px;
+  }
+
+  .page-hero h1 {
+    margin-top: 35px;
+    font-size: clamp(54px, 15vw, 78px);
+  }
+
+  .page-content {
+    padding-top: 72px;
+    padding-bottom: 78px;
+  }
+
+  .content-intro,
+  .faq-page-intro {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-bottom: 42px;
+  }
+
+  .eyebrow-dark {
+    margin: 0 0 -10px;
+  }
+
+  .content-intro h2,
+  .faq-page-intro h2,
+  .apply-panel h2 {
+    font-size: clamp(42px, 12vw, 60px);
+  }
+
+  .content-intro .intro-copy {
+    padding-top: 0;
+  }
+
+  .detail-grid,
+  .schedule-facts,
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-card {
+    padding: 20px 0;
+  }
+
+  .detail-card + .detail-card,
+  .schedule-facts article + article {
+    padding-left: 0;
+    border-top: 1px solid #d5d8ce;
+    border-left: 0;
+  }
+
+  .detail-card h3 {
+    margin-top: 12px;
+  }
+
+  .notice-panel {
+    margin-top: 44px;
+    padding: 25px 22px;
+  }
+
+  .notice-panel h3 {
+    font-size: 22px;
+  }
+
+  .process-list article {
+    grid-template-columns: 32px 1fr 16px;
+    gap: 10px;
+    min-height: 100px;
+  }
+
+  .process-list h3 {
+    font-size: 18px;
+  }
+
+  .schedule-facts {
+    margin-bottom: 50px;
+  }
+
+  .schedule-facts article {
+    padding: 18px 0;
+  }
+
+  .schedule-facts h3 {
+    margin-top: 10px;
+  }
+
+  .schedule .timeline-item {
+    grid-template-columns: 8px 1fr;
+    gap: 12px;
+  }
+
+  .schedule .timeline-tag {
+    display: none;
+  }
+
+  .portal-section {
+    padding: 72px 0 80px;
+  }
+
+  .portal-grid {
+    margin-top: 26px;
+  }
+
+  .portal-card {
+    min-height: 180px;
+  }
+
+  .portal-card h2 {
+    margin-top: 32px;
+  }
+
+  .apply-panel {
+    padding: 28px 22px;
+  }
+
+  .apply-help {
+    margin-top: 38px;
+  }
+}
